@@ -1,0 +1,228 @@
+// Catchable and hazard sprites, sized against Nova (about 48 x 30 px).
+// Every sprite faces right and is an array of animation frames.
+import { canvas, rect, ell, disc, line, poly, outline } from './pixel.js';
+
+const INK = '#1d1420';
+
+function make(w, h, draw, frames = 1) {
+  return Array.from({ length: frames }, (_, f) => {
+    const g = canvas(w, h);
+    draw(g, f);
+    outline(g, INK);
+    return g.canvas;
+  });
+}
+
+// Wing positions: up, level, down, level
+const FLAP = [-1, -0.25, 0.8, -0.25];
+
+function wing(g, x, y, len, f, dark, light) {
+  const k = FLAP[f];
+  poly(g, [[x + 3, y], [x - 3, y + 1], [x - 6, y + k * len], [x - 2, y + k * len * 0.85]], dark);
+  line(g, x + 2, y, x - 4, y + k * len * 0.9, light);
+}
+
+export const SPRITES = {
+  ball: make(11, 11, (g) => {
+    disc(g, 5, 5, 4, '#9dbb24');
+    disc(g, 4, 4, 3, '#cfe83e');
+    rect(g, 3, 2, 2, 1, '#f6ffab');
+    [[2, 7], [3, 6], [4, 6], [5, 5], [6, 4], [6, 3], [7, 2]].forEach(([x, y]) => rect(g, x, y, 1, 1, '#ffffff'));
+  }),
+  frisbee: make(19, 8, (g) => {
+    ell(g, 9, 4, 8, 2, '#b3261f');
+    ell(g, 9, 3, 8, 1.6, '#f0503c');
+    ell(g, 9, 3, 4, 0.8, '#ff9079');
+  }),
+  bird: make(22, 19, (g, f) => {
+    poly(g, [[1, 8], [7, 8], [7, 11], [2, 11]], '#27538f');
+    ell(g, 10, 10, 5, 3, '#3f7fd0');
+    ell(g, 11, 12, 4, 1, '#f3a65a');
+    disc(g, 15, 8, 2.6, '#4f93e6');
+    rect(g, 18, 8, 2, 1, '#ffc23d');
+    rect(g, 16, 7, 1, 1, INK);
+    wing(g, 11, 8, 8, f, '#27538f', '#8fc0ff');
+  }, 4),
+  duck: make(30, 25, (g, f) => {
+    poly(g, [[1, 11], [8, 11], [8, 15], [3, 15]], '#4a382f');
+    ell(g, 12, 13, 8, 4, '#9b7a5d');
+    ell(g, 13, 15, 6, 2, '#d6c4a8');
+    poly(g, [[17, 11], [22, 7], [23, 11], [19, 14]], '#7a3f2a');
+    rect(g, 19, 9, 4, 1, '#ffffff');
+    disc(g, 22, 7, 3, '#1f7a4d');
+    rect(g, 21, 5, 2, 1, '#53c285');
+    rect(g, 25, 7, 3, 2, '#f7b52c');
+    rect(g, 23, 6, 1, 1, '#ffffff');
+    wing(g, 13, 11, 10, f, '#6b5241', '#c9ad8c');
+  }, 4),
+  butterfly: make(15, 13, (g, f) => {
+    const w = [6, 4, 2, 4][f];
+    ell(g, 7 - w / 2, 4, w / 2, 3, '#ff7a2f');
+    ell(g, 7 + w / 2, 4, w / 2, 3, '#ff9d45');
+    ell(g, 7 - w / 2, 9, w / 2.4, 2, '#e5533d');
+    ell(g, 7 + w / 2, 9, w / 2.4, 2, '#f4703f');
+    if (w > 3) {
+      rect(g, 7 - w + 1, 3, 1, 1, '#fff1c9');
+      rect(g, 7 + w - 1, 3, 1, 1, '#fff1c9');
+    }
+    rect(g, 7, 2, 1, 9, INK);
+  }, 4),
+  starfish: make(15, 15, (g) => {
+    const pts = Array.from({ length: 10 }, (_, i) => {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5;
+      const q = i % 2 ? 2.8 : 6.4;
+      return [7 + Math.cos(a) * q, 7.5 + Math.sin(a) * q];
+    });
+    poly(g, pts, '#f2683c');
+    [[7, 3], [7, 5], [4, 6], [10, 6], [5, 10], [9, 10], [7, 7]].forEach(([x, y]) => rect(g, x, y, 1, 1, '#ffd0a1'));
+  }),
+  pinecone: make(12, 14, (g) => {
+    ell(g, 5, 7, 4, 5, '#6b4128');
+    for (let y = 3; y < 12; y += 2) for (let x = 2 + (y % 4 === 1 ? 1 : 0); x < 9; x += 3) rect(g, x, y, 2, 1, '#b57a48');
+    rect(g, 5, 1, 1, 2, '#3e2818');
+  }),
+  umbrella: make(29, 27, (g) => {
+    for (let y = 0; y < 10; y++) {
+      const w = Math.sqrt(1 - ((10 - y) / 11) ** 2) * 13;
+      rect(g, 14 - w, 2 + y, w * 2, 1, '#c02f45');
+      rect(g, 14 - w * 0.6, 2 + y, w * 0.55, 1, '#f0607a');
+      rect(g, 14 + w * 0.15, 2 + y, w * 0.4, 1, '#e2455e');
+    }
+    [3, 9, 15, 21].forEach((x) => g.clearRect(x + 1, 11, 4, 1));
+    rect(g, 14, 12, 1, 11, '#d9dce6');
+    rect(g, 14, 23, 4, 1, '#8b5a3a');
+    rect(g, 18, 21, 1, 2, '#8b5a3a');
+  }),
+  egg: make(10, 12, (g) => {
+    ell(g, 4, 6, 3, 4, '#e6cfae');
+    ell(g, 4, 5, 2.4, 3, '#fff3dc');
+    rect(g, 3, 3, 1, 2, '#ffffff');
+  }),
+  newspaper: make(19, 11, (g) => {
+    rect(g, 2, 3, 15, 5, '#e9e4d4');
+    rect(g, 2, 7, 15, 1, '#b5ae9a');
+    [4, 9, 12].forEach((x) => rect(g, x, 4, 2, 1, '#6d6a66'));
+    [3, 7, 13].forEach((x) => rect(g, x, 6, 3, 1, '#98938a'));
+    rect(g, 7, 2, 2, 7, '#d8453b');
+    ell(g, 16, 5, 1, 2.4, '#c7c0ac');
+  }),
+  snowball: make(12, 12, (g) => {
+    disc(g, 5, 5, 4, '#a9c6ea');
+    disc(g, 4, 4, 3.4, '#f4faff');
+    rect(g, 6, 7, 2, 1, '#8fb0dc');
+    rect(g, 7, 4, 1, 1, '#c5daf4');
+  }),
+  coconut: make(14, 14, (g) => {
+    disc(g, 6, 6, 5, '#59351f');
+    disc(g, 5, 5, 3.6, '#83532f');
+    rect(g, 3, 3, 2, 1, '#b98150');
+    [[7, 4], [9, 5], [8, 7]].forEach(([x, y]) => rect(g, x, y, 1, 1, '#24140c'));
+  }),
+  fish: make(20, 14, (g, f) => {
+    const s = [0, 1, 0, -1][f];
+    poly(g, [[1, 2 + s], [6, 6], [1, 11 + s]], '#f5822a');
+    ell(g, 10, 6, 6, 3.6, '#ff9a35');
+    ell(g, 10, 5, 5, 2, '#ffbd63');
+    rect(g, 8, 3, 2, 8, '#ffffff');
+    rect(g, 13, 4, 1, 6, '#ffffff');
+    rect(g, 15, 5, 1, 1, INK);
+  }, 4),
+  orb: make(15, 15, (g, f) => {
+    disc(g, 7, 7, 5, '#5b46d9');
+    disc(g, 6, 6, 4, '#7fa4ff');
+    disc(g, 5, 5, 2 + (f % 2), '#d9fbff');
+    rect(g, 9, 10, 2, 1, '#f59bff');
+  }, 4),
+  bone: make(18, 11, (g) => {
+    rect(g, 4, 4, 10, 3, '#ffcf3f');
+    [[3, 3], [3, 7], [14, 3], [14, 7]].forEach(([x, y]) => disc(g, x, y, 1.6, '#ffcf3f'));
+    rect(g, 4, 4, 9, 1, '#fff3ae');
+    rect(g, 3, 2, 1, 1, '#ffffff');
+  }),
+  // ── Hazards ──
+  bee: make(17, 15, (g, f) => {
+    ell(g, 7, f % 2 ? 3 : 4, 3, f % 2 ? 2 : 1, '#dff2ff');
+    ell(g, 8, 9, 5, 3, '#ffc629');
+    rect(g, 5, 7, 2, 6, INK);
+    rect(g, 9, 6, 2, 6, INK);
+    rect(g, 13, 8, 1, 1, '#ffffff');
+    rect(g, 1, 9, 2, 1, INK);
+  }, 4),
+  pot: make(15, 19, (g) => {
+    line(g, 7, 9, 7, 5, '#3f8f4a');
+    disc(g, 7, 4, 2.4, '#ff6fa5');
+    rect(g, 7, 4, 1, 1, '#ffe169');
+    rect(g, 2, 9, 11, 2, '#d9784a');
+    poly(g, [[3, 11], [12, 11], [10, 17], [5, 17]], '#b0532e');
+  }),
+  icicle: make(9, 21, (g) => {
+    poly(g, [[1, 1], [8, 1], [4.6, 19], [4, 19]], '#7fc1ee');
+    poly(g, [[2, 1], [4, 1], [4, 14]], '#eafaff');
+  }),
+  jelly: make(19, 24, (g, f) => {
+    const s = f % 2;
+    ell(g, 9, 7, 7 - s, 5, '#d765c9');
+    ell(g, 8, 5, 4, 2.4, '#ffb3f0');
+    [4, 7, 10, 13].forEach((x, i) => {
+      for (let y = 12; y < 22; y++) rect(g, x + Math.round(Math.sin(y * 0.7 + f * 1.57 + i)), y, 1, 1, '#f08fe2');
+    });
+  }, 4),
+  meteor: make(20, 18, (g, f) => {
+    poly(g, [[1, 1 + (f % 2)], [12, 5], [8, 12]], '#ff9a2e');
+    poly(g, [[4, 3], [12, 6], [9, 11]], '#ffe36b');
+    disc(g, 13, 11, 4.6, '#6d4a4f');
+    disc(g, 12, 10, 3, '#94686a');
+    rect(g, 14, 12, 2, 2, '#4a3038');
+  }, 4),
+};
+
+// ── Nova ──────────────────────────────────────────────────────────────────
+export const NOVA_W = 64;
+export const NOVA_H = 48;
+export const ANIM = {
+  idle: { row: 0, fps: 7, n: 8 },
+  sit: { row: 1, fps: 7, n: 8 },
+  run: { row: 3, fps: 17, n: 8 },
+  sleep: { row: 8, fps: 4, n: 4 },
+  beg: { row: 7, fps: 8, n: 8 },
+};
+
+export async function loadNova() {
+  const img = new Image();
+  img.src = 'assets/nova/nova-sheet.png';
+  await img.decode();
+  const g = canvas(img.width, img.height);
+  g.drawImage(img, 0, 0);
+  const id = g.getImageData(0, 0, img.width, img.height);
+  for (let i = 0; i < id.data.length; i += 4) {
+    if (id.data[i] > 236 && id.data[i + 1] > 236 && id.data[i + 2] > 236) id.data[i + 3] = 0;
+  }
+  g.putImageData(id, 0, 0);
+  return g.canvas;
+}
+
+// Per-level copy of the sheet: tinted by the light, with a rim so she reads
+// against dark scenery.
+export function lightNova(sheet, tint, amount, rim) {
+  const g = canvas(sheet.width, sheet.height);
+  g.drawImage(sheet, 0, 0);
+  g.globalCompositeOperation = 'source-atop';
+  g.globalAlpha = amount;
+  g.fillStyle = tint;
+  g.fillRect(0, 0, sheet.width, sheet.height);
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = 'source-over';
+  if (rim) {
+    // Outline cell by cell so one frame's rim never bleeds into the next.
+    for (let y = 0; y < sheet.height; y += NOVA_H) {
+      for (let x = 0; x < sheet.width; x += NOVA_W) {
+        const c = canvas(NOVA_W, NOVA_H);
+        c.drawImage(g.canvas, x, y, NOVA_W, NOVA_H, 0, 0, NOVA_W, NOVA_H);
+        outline(c, rim);
+        g.clearRect(x, y, NOVA_W, NOVA_H);
+        g.drawImage(c.canvas, x, y);
+      }
+    }
+  }
+  return g.canvas;
+}

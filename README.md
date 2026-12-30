@@ -1,82 +1,39 @@
-# Nova's Catch Adventure 🐾
+# Nova's Catch Adventure
 
-A browser-only 2D catch game featuring **Nova** — a fox-red Labrador who runs and jumps to catch falling objects across 10 increasingly wild environments!
+Nova the fox-red Labrador runs, jumps and dashes to catch things across ten levels.
 
-## 🎮 How to Play
+## Controls
 
-| Action | Desktop | Mobile |
-|--------|---------|--------|
-| Move left | ← Arrow / A | Tap left third of screen |
-| Move right | → Arrow / D | Tap right third of screen |
-| Jump | ↑ Arrow / W / Space | Tap center of screen |
+| Action | Keyboard | Touch |
+|--------|----------|-------|
+| Run | Left / Right or A / D | ◀ ▶ |
+| Jump (twice for a double jump) | Space, Up or W | Jump |
+| Dash | Shift or X | Dash |
+| Pause | Esc or P | Pause |
 
-**Goal:** Catch the required number of objects before the timer runs out. Miss too many and Nova gets confused! 🤔
+Catch the target number before time runs out. Catches in a row raise the score
+multiplier, mid-air catches score 1.5x, and a full Zoomies meter gives five
+seconds of speed, magnetism and double points. Hazards cost three seconds.
 
-- **3 lives** per run — lose a life each time the timer expires
-- Lose all 3 lives → game resets to level 1
-- Complete all **10 levels** → earn the grand Idli celebration! 🍚
+## Code
 
-### 🏆 Rewards
-- **Biscuit** 🦴 — earned after completing each level
-- **Idli** 🍚 — grand finale after completing level 10 (with fireworks!)
+Plain ES modules and canvas: no build step, framework or CDN.
 
-## 🌍 Levels
+| File | Role |
+|------|------|
+| `src/levels.js` | Level rules (`LEVELS`), scenery and weather |
+| `src/game.js` | Physics, item behaviour (`ITEMS`), rendering |
+| `src/sprites.js` | Item sprites and Nova's animations |
+| `src/pixel.js` | Pixel-art drawing primitives |
+| `src/audio.js` | Synthesised sound and music |
+| `src/main.js` | Menus, HUD, input, frame loop |
+| `src/state/Leaderboard.js` | Scores API client, falls back to localStorage |
 
-| # | Environment | Special Item |
-|---|------------|-------------|
-| 1 | Sunny Park | 🦋 Butterfly |
-| 2 | Beach | ⭐ Starfish |
-| 3 | Forest | 🌲 Pinecone |
-| 4 | Rainy Storm | ☂️ Umbrella |
-| 5 | Farm | 🥚 Egg |
-| 6 | City Rooftop | 📰 Newspaper |
-| 7 | Snowy Mountain | ❄️ Snowball |
-| 8 | Tropical Jungle | 🥥 Coconut |
-| 9 | Underwater | 🐟 Fish |
-| 10 | Space | ✨ Glowing Orb |
+The world is 225 px tall and Nova is about 48 px long; size new sprites against her.
 
-## 🚀 Running Locally
+## Run
 
-Requires a local server (ES modules don't work on `file://`):
+    python3 -m http.server 8080      # game only, scores stay in the browser
+    docker compose up -d --build     # with the shared leaderboard
 
-```bash
-# Python 3
-python -m http.server 8080
-
-# Then open: http://localhost:8080
-```
-
-Or use VS Code Live Server, `npx serve .`, etc.
-
-## 📦 Deployment
-
-Push to `main` branch — GitHub Actions automatically deploys to GitHub Pages.
-
-**One-time setup:**
-1. Go to repo Settings → Pages
-2. Set Source to **GitHub Actions**
-3. Push to `main`
-
-Live URL: `https://<your-username>.github.io/<repo-name>/`
-
-## 🎨 Adding Real Art
-
-The game ships with colored placeholder shapes. To add real art:
-1. See [`assets/README.md`](assets/README.md) for the full sprite spec
-2. Drop PNG files at the listed paths — **no code changes required**
-
-## 🛠 Tech Stack
-
-- [Phaser 3](https://phaser.io) — HTML5 game framework
-- Pure ES modules — no build step, no bundler
-- GitHub Pages — static hosting
-- localStorage — leaderboard persistence
-
-## 🐾 QA Tips
-
-Jump to any level with `?level=N`:
-```
-http://localhost:8080/?level=10
-```
-
-Mute toggle: 🔊 button in top-right corner of every scene.
+Jump to a level with `?level=4`. Pushing to `main` also deploys to GitHub Pages.
