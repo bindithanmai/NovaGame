@@ -140,7 +140,7 @@ export class Game {
     this.bolt = null;
     this.splats = [];
     this.beam = 0;
-    this.rivals = this.cfg.rivals ? ['corgi', 'jimothy'].map((id, k) => ({ id, x: k ? 520 : 120, vx: 0, v: k ? 165 : 140, face: 1, wait: 1.5, at: 0 })) : [];
+    this.rivals = this.cfg.rivals ? ['otter', 'jimothy'].map((id, k) => ({ id, x: k ? 520 : 120, vx: 0, v: k ? 165 : 140, face: 1, wait: 1.5, at: 0 })) : [];
     this.boss = this.cfg.boss ? { x: WORLD_W / 2, dir: 1, shock: 0, at: 0 } : null;
     Object.assign(this.scene, { left: 1, party: false, calm: this.calm });
     this.caught = 0;
@@ -376,7 +376,7 @@ export class Game {
     if (near && q.wait <= 0 && Math.abs(dx) < 20 && near.y > FEET - 62) {
       this.items.splice(this.items.indexOf(near), 1);
       q.wait = 0.8;
-      this.pop(q.id === 'jimothy' ? 'Jimothy got it!' : 'Corgi got it!', q.x, FEET - 50, '#ffb0a0');
+      this.pop(q.id === 'jimothy' ? 'Jimothy got it!' : 'Otter got it!', q.x, FEET - 50, '#ffb0a0');
     }
   }
 
