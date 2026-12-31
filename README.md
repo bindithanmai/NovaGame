@@ -1,6 +1,6 @@
 # Nova's Catch Adventure
 
-Nova the fox-red Labrador and her friends run, jump and dash to catch things across fifteen levels.
+Nova the fox-red Labrador and her friends run, jump and dash to catch things across twenty-three levels.
 
 | Dog | Breed | Strength |
 |-----|-------|----------|

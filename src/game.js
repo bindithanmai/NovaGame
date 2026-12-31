@@ -29,6 +29,14 @@ export const ITEMS = {
   balloon: { pts: 22, move: 'rise', r: 9 },
   gem: { pts: 25, move: 'fall', bounce: 0.35, r: 7, drop: true },
   idli: { pts: 30, move: 'fall', bounce: 0, r: 9, drop: true, burst: ['#fffaf0', '#5fc05a'] },
+  pie: { pts: 26, move: 'fall', bounce: 0, r: 8, drop: true, burst: ['#e08a3a', '#ffffff'] },
+  pin: { pts: 26, move: 'toss', bounce: 0.25, r: 8, drop: true, spin: 1 },
+  berry: { pts: 26, move: 'fall', bounce: 0, r: 7, drop: true, burst: ['#8f6ee8', '#5a3aa8'] },
+  football: { pts: 27, move: 'toss', bounce: 0.45, r: 8, drop: true, spin: 1 },
+  salmon: { pts: 27, move: 'toss', bounce: 0.2, r: 10, drop: true, spin: 1 },
+  candycane: { pts: 28, move: 'fall', bounce: 0.25, r: 8, drop: true, spin: 1 },
+  dragonfly: { pts: 30, move: 'fly', v: 74, r: 9 },
+  candy: { pts: 30, move: 'fall', bounce: 0.3, r: 8, drop: true },
   bone: { pts: 50, move: 'fall', bounce: 0.4, r: 9, spin: 1 },
   bee: { bad: true, move: 'chase', r: 6 },
   pot: { bad: true, move: 'fall', bounce: 0, r: 7, burst: ['#d9784a', '#5a3b2c'] },
@@ -38,6 +46,14 @@ export const ITEMS = {
   weight: { bad: true, move: 'fall', bounce: 0, r: 8, burst: ['#7d849c', '#ffffff'] },
   cracker: { bad: true, move: 'chase', r: 7 },
   meteor: { bad: true, move: 'meteor', bounce: 0, r: 7, burst: ['#ffe36b', '#94686a'] },
+  turkey: { bad: true, move: 'roll', r: 11 },
+  cannonball: { bad: true, move: 'meteor', bounce: 0, r: 7, burst: ['#c9d2ee', '#5d6484'] },
+  boulder: { bad: true, move: 'roll', r: 8, spin: 1, burst: ['#a4acbc', '#6d7486'] },
+  flag: { bad: true, move: 'sway', r: 7, burst: ['#ffe03a', '#ffffff'] },
+  gull: { bad: true, move: 'chase', r: 9 },
+  drum: { bad: true, move: 'roll', r: 9, spin: 1, burst: ['#d8403a', '#ffd45e'] },
+  mosquito: { bad: true, move: 'chase', r: 7 },
+  ghost: { bad: true, move: 'chase', r: 8, burst: ['#e8e4ff', '#b98aff'] },
 };
 
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -183,7 +199,7 @@ export class Game {
   }
 
   dust(n = 5) {
-    const c = ['#cbb48a', '#f0d79e', '#a08a68', '#9fb4cc', '#d9b27c', '#77728f', '#ffffff', '#93845a', '#f4e6b8', '#dcd8e8', '#f7c4d4', '#f2bd74', '#c98a6a', '#8a6a70', '#e0b0a0'][this.level];
+    const c = ['#cbb48a', '#f0d79e', '#a08a68', '#9fb4cc', '#d9b27c', '#77728f', '#ffffff', '#93845a', '#f4e6b8', '#dcd8e8', '#f7c4d4', '#f2bd74', '#c98a6a', '#8a6a70', '#e0b0a0', '#c49560', '#f0cb94', '#c4a67e', '#8fdc8a', '#cbc0c0', '#ffffff', '#dcc09a', '#6e586a'][this.level];
     for (let i = 0; i < n; i++) this.bits.push({ x: this.p.x + rand(-12, 12), y: FEET - 1, vx: -this.p.vx * 0.12 + rand(-22, 22), vy: rand(-38, -8), life: rand(0.18, 0.4), c, s: 1 + (i & 1) });
   }
 
@@ -490,7 +506,7 @@ export class Game {
   drawItem(o, cam) {
     const g = this.g;
     const fr = SPRITES[o.type];
-    const rate = o.type === 'bird' || o.type === 'bee' ? 13 : o.type === 'butterfly' ? 11 : 8;
+    const rate = o.type === 'bird' || o.type === 'bee' || o.type === 'mosquito' || o.type === 'dragonfly' ? 13 : o.type === 'butterfly' ? 11 : 8;
     const s = fr[Math.floor((o.age || 0) * rate) % fr.length];
     g.save();
     g.translate(Math.round(o.x - cam), Math.round(o.y));

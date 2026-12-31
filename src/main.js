@@ -229,7 +229,7 @@ function end(title, won) {
   mode = 'card';
   $('endTitle').textContent = title;
   $('endScore').textContent = game.score.toLocaleString();
-  $('endNote').textContent = won ? `All ${LEVELS.length} levels done. ${game.dog.name} has earned those idlis.` : `You reached level ${game.level + 1}, ${game.cfg.name}.`;
+  $('endNote').textContent = won ? `All ${LEVELS.length} levels done. ${game.dog.name} has earned a very long nap.` : `You reached level ${game.level + 1}, ${game.cfg.name}.`;
   $('saveForm').hidden = false;
   $('save').disabled = false;
   $('retry').textContent = won ? 'Play again' : `Retry level ${game.level + 1}`;
