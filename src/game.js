@@ -47,6 +47,7 @@ export class Game {
   constructor(g, sheets, on = () => {}) {
     this.g = g;
     this.sheets = sheets;
+    this.scenes = new Map(); // recently used levels, so retries start at once
     this.dog = DOGS.nova;
     this.dogId = 'nova';
     this.on = on; // (event, detail) => void
@@ -61,13 +62,29 @@ export class Game {
   setDog(id) {
     this.dogId = DOGS[id] ? id : 'nova';
     this.dog = DOGS[this.dogId];
-    if (this.scene) this.sprite = lightNova(this.sheets[this.dogId], ...this.scene.tint);
+    if (this.scene) this.sprite = this.lit(this.scene);
+  }
+
+  lit(scene) {
+    scene.dogs ??= {};
+    return (scene.dogs[this.dogId] ??= lightNova(this.sheets[this.dogId], ...scene.tint));
+  }
+
+  // Paint a level's scenery, or fetch it if it was painted recently. Calling
+  // this early (while a results card is up) makes the next level start at once.
+  prepare(i) {
+    const scene = this.scenes.get(i) || buildScene(i);
+    this.scenes.delete(i);
+    this.scenes.set(i, scene);
+    if (this.scenes.size > 3) this.scenes.delete(this.scenes.keys().next().value);
+    this.lit(scene);
+    return scene;
   }
 
   load(i, attract = false) {
     this.level = i;
     this.cfg = LEVELS[i];
-    this.scene = buildScene(i);
+    this.scene = this.prepare(i);
     this.setDog(this.dogId);
     this.p = { x: WORLD_W / 2, y: FEET, vx: 0, vy: 0, face: 1, jumps: 0, dash: 0, cool: 0, stun: 0, safe: 0, buffer: 0, coyote: 0, anim: attract ? 'sleep' : 'idle', at: 0 };
     this.cam = clamp(this.p.x - this.w / 2, 0, WORLD_W - this.w);

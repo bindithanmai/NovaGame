@@ -1,15 +1,15 @@
 // Catchable and hazard sprites, sized against Nova (about 48 x 30 px).
 // Every sprite faces right and is an array of animation frames.
-import { canvas, rect, ell, disc, line, poly, outline } from './pixel.js';
+import { canvas, Paint, rect, ell, disc, line, poly, outline } from './pixel.js';
 
 const INK = '#1d1420';
 
 function make(w, h, draw, frames = 1) {
   return Array.from({ length: frames }, (_, f) => {
-    const g = canvas(w, h);
+    const g = new Paint(w, h);
     draw(g, f);
     outline(g, INK);
-    return g.canvas;
+    return g.toCanvas();
   });
 }
 
@@ -259,28 +259,48 @@ export async function loadNova() {
   return g.canvas;
 }
 
+// Reading a canvas back is slow, so each sheet's pixels are fetched only once.
+const sheets = new WeakMap();
+export function pixels(sheet) {
+  let img = sheets.get(sheet);
+  if (!img) {
+    img = sheet.getContext('2d').getImageData(0, 0, sheet.width, sheet.height);
+    sheets.set(sheet, img);
+  }
+  return img;
+}
+
 // Per-level copy of the sheet: tinted by the light, with a rim so she reads
 // against dark scenery.
 export function lightNova(sheet, tint, amount, rim) {
-  const g = canvas(sheet.width, sheet.height);
-  g.drawImage(sheet, 0, 0);
-  g.globalCompositeOperation = 'source-atop';
-  g.globalAlpha = amount;
-  g.fillStyle = tint;
-  g.fillRect(0, 0, sheet.width, sheet.height);
-  g.globalAlpha = 1;
-  g.globalCompositeOperation = 'source-over';
+  const { width: w, height: h } = sheet;
+  const out = new Uint8ClampedArray(pixels(sheet).data);
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(tint.slice(i, i + 2), 16) * amount);
+  const keep = 1 - amount;
+  for (let i = 0; i < out.length; i += 4) {
+    if (!out[i + 3]) continue;
+    out[i] = out[i] * keep + r;
+    out[i + 1] = out[i + 1] * keep + g;
+    out[i + 2] = out[i + 2] * keep + b;
+  }
   if (rim) {
-    // Outline cell by cell so one frame's rim never bleeds into the next.
-    for (let y = 0; y < sheet.height; y += NOVA_H) {
-      for (let x = 0; x < sheet.width; x += NOVA_W) {
-        const c = canvas(NOVA_W, NOVA_H);
-        c.drawImage(g.canvas, x, y, NOVA_W, NOVA_H, 0, 0, NOVA_W, NOVA_H);
-        outline(c, rim);
-        g.clearRect(x, y, NOVA_W, NOVA_H);
-        g.drawImage(c.canvas, x, y);
+    const d = new Uint32Array(out.buffer);
+    const solid = new Uint8Array(w * h);
+    for (let i = 0; i < solid.length; i++) solid[i] = out[i * 4 + 3] > 40 ? 1 : 0;
+    const p = new Paint(1, 1);
+    p.fillStyle = rim;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = y * w + x;
+        if (solid[i]) continue;
+        // Stay inside the cell so one frame's rim never bleeds into the next.
+        const cx = x % NOVA_W;
+        const cy = y % NOVA_H;
+        if ((cx > 0 && solid[i - 1]) || (cx < NOVA_W - 1 && solid[i + 1]) || (cy > 0 && solid[i - w]) || (cy < NOVA_H - 1 && solid[i + w])) d[i] = p.ink;
       }
     }
   }
-  return g.canvas;
+  const c = canvas(w, h);
+  c.putImageData(new ImageData(out, w, h), 0, 0);
+  return c.canvas;
 }

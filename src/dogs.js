@@ -1,8 +1,8 @@
 // Playable dogs. Mira and Shadow are built from Nova's animation frames: each
 // frame is re-coated and reshaped (ears, tail, fluff) around the eye pixel,
 // which marks where the head is.
-import { canvas, disc, ell, line, poly, rect, outline } from './pixel.js';
-import { loadNova, NOVA_W as W, NOVA_H as H } from './sprites.js';
+import { Paint, disc, ell, line, poly, rect, outline } from './pixel.js';
+import { loadNova, pixels, NOVA_W as W, NOVA_H as H } from './sprites.js';
 
 // run/jump multiply the base speeds. air: score multiplier for mid-air catches.
 // dash: seconds. bite: dashing into a hazard destroys it.
@@ -15,16 +15,14 @@ export const DOGS = {
 const INK = '#141013';
 const [NONE, LINE, MID, SHADE, LIGHT, EYE] = [0, 1, 2, 3, 4, 5];
 
-function readCell(sheet, col, row) {
-  const g = canvas(W, H);
-  g.drawImage(sheet, col * W, row * H, W, H, 0, 0, W, H);
-  const d = g.getImageData(0, 0, W, H).data;
+function readCell({ data: d, width }, col, row) {
   const px = new Uint8Array(W * H);
   let eye = null;
   for (let i = 0; i < px.length; i++) {
-    if (d[i * 4 + 3] < 40) continue;
-    const r = d[i * 4];
-    const b = d[i * 4 + 2];
+    const o = ((row * H + Math.floor(i / W)) * width + col * W + (i % W)) * 4;
+    if (d[o + 3] < 40) continue;
+    const r = d[o];
+    const b = d[o + 2];
     if (b > 200) { px[i] = EYE; eye = [i % W, Math.floor(i / W)]; } else px[i] = r < 40 ? LINE : r < 130 ? SHADE : r < 170 ? MID : LIGHT;
   }
   const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? NONE : px[y * W + x]);
@@ -176,18 +174,19 @@ function doodle(g, c) {
 }
 
 function build(sheet, paint) {
-  const out = canvas(sheet.width, sheet.height);
+  const out = new Paint(sheet.width, sheet.height);
   for (let row = 0; row * H < sheet.height; row++) {
     for (let col = 0; col * W < sheet.width; col++) {
-      const c = canvas(W, H);
+      const c = new Paint(W, H);
       paint(c, readCell(sheet, col, row));
-      out.drawImage(c.canvas, col * W, row * H);
+      out.stamp(c, col * W, row * H);
     }
   }
-  return out.canvas;
+  return out.toCanvas();
 }
 
 export async function loadDogs() {
   const nova = await loadNova();
-  return { nova, mira: build(nova, doodle), shadow: build(nova, shepherd) };
+  const px = pixels(nova);
+  return { nova, mira: build(px, doodle), shadow: build(px, shepherd) };
 }

@@ -3,18 +3,18 @@ import { Game, LEVELS, VIEW_H, WORLD_W } from './game.js';
 import { SPRITES } from './sprites.js';
 import { DOGS, loadDogs } from './dogs.js';
 import { audio } from './audio.js';
-import { canvas } from './pixel.js';
 import Leaderboard from './state/Leaderboard.js';
 
 const $ = (id) => document.getElementById(id);
 const screen = $('screen');
-const out = screen.getContext('2d');
+const popCanvas = $('pops');
+const out = popCanvas.getContext('2d');
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-const buf = canvas(400, VIEW_H);
 let game;
 let mode = 'menu'; // menu | play | pause | card
 let last = 0;
+let stale = true; // the paused picture needs repainting
 let levelStartScore = 0;
 
 // ── Progress ──────────────────────────────────────────────────────────────
@@ -25,18 +25,24 @@ if (!Array.isArray(stars)) stars = [];
 const starRow = (n) => `<span class="stars" role="img" aria-label="${n} of 3 stars">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}">★</i>`).join('')}</span>`;
 
 // ── Layout ────────────────────────────────────────────────────────────────
+// The game is drawn at its own small size and the browser scales it up, which
+// costs far less than repainting every screen pixel. Score pops sit on a second,
+// sharper canvas that is only shown while there are any.
 function fit() {
   const r = $('stage').getBoundingClientRect();
   if (!r.width || !r.height) return;
   const w = Math.round(Math.max(320, Math.min(500, (VIEW_H * r.width) / r.height)));
-  const dpr = Math.min(3, window.devicePixelRatio || 1);
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
   const k = Math.min(r.width / w, r.height / VIEW_H);
-  screen.style.width = `${w * k}px`;
-  screen.style.height = `${VIEW_H * k}px`;
-  screen.width = Math.round(w * k * dpr);
-  screen.height = Math.round(VIEW_H * k * dpr);
-  buf.canvas.width = w;
-  buf.canvas.height = VIEW_H;
+  for (const c of [screen, popCanvas]) {
+    c.style.width = `${w * k}px`;
+    c.style.height = `${VIEW_H * k}px`;
+  }
+  screen.width = w;
+  screen.height = VIEW_H;
+  popCanvas.width = Math.round(w * k * dpr);
+  popCanvas.height = Math.round(VIEW_H * k * dpr);
+  stale = true;
   if (game) {
     game.w = w;
     game.cam = Math.max(0, Math.min(WORLD_W - w, game.cam));
@@ -45,10 +51,10 @@ function fit() {
 
 function present() {
   game.draw();
-  out.imageSmoothingEnabled = false;
-  out.drawImage(buf.canvas, 0, 0, screen.width, screen.height);
-  // Score pops are drawn at full resolution so they stay crisp.
-  const s = screen.height / VIEW_H;
+  if (popCanvas.hidden !== !game.pops.length) popCanvas.hidden = !game.pops.length;
+  if (!game.pops.length) return;
+  out.clearRect(0, 0, popCanvas.width, popCanvas.height);
+  const s = popCanvas.height / VIEW_H;
   out.textAlign = 'center';
   out.lineJoin = 'round';
   for (const p of game.pops) {
@@ -57,7 +63,7 @@ function present() {
     out.globalAlpha = k > 0.65 ? (1 - k) / 0.35 : 1;
     out.font = `900 ${(p.big ? 13 : 9.5) * s * (0.6 + grow * 0.4)}px "Trebuchet MS", system-ui, sans-serif`;
     const half = out.measureText(p.text).width / 2 + 4 * s;
-    const x = Math.max(half, Math.min(screen.width - half, (p.x - game.cam) * s));
+    const x = Math.max(half, Math.min(popCanvas.width - half, (p.x - game.cam) * s));
     const y = Math.max(46, p.y - k * 20) * s;
     out.lineWidth = 3 * s;
     out.strokeStyle = '#1d1420';
@@ -250,6 +256,7 @@ function on(ev, d) {
       card(`${LEVELS[i].name} cleared!`,
         `${starRow(d.stars)}<dl><dt>Level score</dt><dd>${(game.score - levelStartScore).toLocaleString()}</dd><dt>Time bonus</dt><dd>${d.bonus}</dd><dt>Best combo</dt><dd>${d.best}</dd></dl>`,
         `Next: ${LEVELS[i + 1].name}`, () => start(i + 1));
+      setTimeout(() => game.prepare(i + 1), 50); // paint the next level while the card is read
     }, 900);
   } else if (ev === 'fail') {
     audio.stopMusic();
@@ -320,18 +327,22 @@ function frame(now) {
   requestAnimationFrame(frame);
   let dt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  if (mode !== 'pause') {
+  if (mode === 'pause') {
+    if (stale) present();
+    stale = false;
+  } else {
     // Two small steps keep fast falls from skipping past Nova.
     dt /= 2;
     game.step(dt);
     game.step(dt);
+    present();
+    stale = true;
   }
-  present();
   if (mode === 'play') hud();
 }
 
 (async () => {
-  game = new Game(buf, await loadDogs(), on);
+  game = new Game(screen.getContext('2d', { alpha: false }), await loadDogs(), on);
   try { game.setDog(localStorage.getItem('nova-dog')); } catch { /* storage blocked */ }
   game.calm = calm.matches;
   calm.addEventListener('change', () => { game.calm = calm.matches; });
@@ -343,5 +354,6 @@ function frame(now) {
   if (n >= 1 && n <= LEVELS.length) newGame(n - 1);
   else menu();
   window.__nova = game;
+  performance.mark('ready');
   requestAnimationFrame((t) => { last = t; frame(t); });
 })();

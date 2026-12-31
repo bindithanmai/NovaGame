@@ -27,6 +27,7 @@ html, body {
 
 #stage { position: fixed; inset: 0; display: grid; place-items: center; }
 #screen { display: block; image-rendering: pixelated; }
+#pops { position: absolute; inset: 0; margin: auto; pointer-events: none; }
 
 button {
   font: inherit;

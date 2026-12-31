@@ -2,7 +2,7 @@
 // Scenery layers are painted once per level; anything that moves is drawn live.
 import {
   rng, canvas, mix, gradient, rect, ell, disc, line, poly, ridge, hills,
-  foliage, tree, pine, palm, peak, cloud, bayer,
+  foliage, tree, pine, palm, peak, cloud, bayer, Paint, glow,
 } from './pixel.js';
 
 export const VIEW_H = 225;
@@ -46,7 +46,7 @@ export const LEVELS = [
 
 const LEAF = ['#2c6b3c', '#46974a', '#74bf55', '#b4e070'];
 const BARK = ['#5a3b2c', '#8a6044'];
-const layer = () => canvas(WORLD_W, VIEW_H);
+const layer = () => new Paint(WORLD_W, VIEW_H);
 
 function grass(g, y, pal, r, dirt) {
   for (let x = 0; x < WORLD_W; x++) {
@@ -88,14 +88,14 @@ function flowers(g, r, n, cols, y0 = GROUND) {
 
 // Dark blurred-looking foreground that slides past faster than the world.
 function foreground(c, r, kind) {
-  const g = canvas(860, 40);
+  const g = new Paint(860, 40);
   for (let x = 0; x < 860; x += 2 + Math.floor(r() * 3)) {
     const clump = Math.max(0, Math.sin(x * 0.021) + Math.sin(x * 0.047 + 2) - 0.5);
     const h = 3 + clump * 11 + r() * 4;
     if (kind === 'rock') rect(g, x, 40 - h * 0.55, 5, h, c);
     else line(g, x, 40, x + (r() - 0.5) * 7, 40 - h, c, clump > 0.8 ? 2 : 1);
   }
-  return g.canvas;
+  return g.toCanvas();
 }
 
 // ── Weather ───────────────────────────────────────────────────────────────
@@ -104,6 +104,7 @@ function foreground(c, r, kind) {
 // and brighter, and each one ends in a splash where it meets the ground.
 class Rain {
   constructor() {
+    this.streaks = new Map();
     this.drops = [];
     this.splashes = [];
     for (let i = 0; i < 330; i++) {
@@ -134,19 +135,35 @@ class Rain {
     this.splashes = this.splashes.filter((s) => s.t < 0.24);
   }
 
+  // Tapered: the tail fades out, the head is brightest.
+  streak(z) {
+    const slant = Math.round(this.gust * 50);
+    const key = z * 100 + slant;
+    let s = this.streaks.get(key);
+    if (!s) {
+      const len = [5, 10, 17][z];
+      const c = canvas(10, len + 3);
+      c.fillStyle = ['#8fa6c0', '#b4cbe2', '#dcebfa'][z];
+      for (let i = 0; i < len; i += 3) {
+        c.globalAlpha = [0.2, 0.34, 0.42][z] * (1 - i / (len * 1.25));
+        c.fillRect(Math.round((i * slant) / 50), len - i, 1, 3);
+      }
+      s = c.canvas;
+      this.streaks.set(key, s);
+    }
+    return s;
+  }
+
   draw(g, z, cam, w) {
-    const len = [5, 10, 17][z];
+    const img = this.streak(z);
+    const len = img.height - 3;
     g.fillStyle = ['#8fa6c0', '#b4cbe2', '#dcebfa'][z];
     const par = [0.4, 1, 1.25][z];
     for (const d of this.drops) {
       if (d.z !== z) continue;
       const x = (((d.x - cam * par) % 560) + 560) % 560;
       if (x > w + 6) continue;
-      // Tapered: the tail fades out, the head is brightest.
-      for (let i = 0; i < len; i += 3) {
-        g.globalAlpha = [0.2, 0.34, 0.42][z] * (1 - i / (len * 1.25));
-        g.fillRect(Math.round(x + i * this.gust), Math.round(d.y - i), 1, 3);
-      }
+      g.drawImage(img, Math.round(x), Math.round(d.y) - len);
     }
     for (const s of this.splashes) {
       if (s.z !== z) continue;
@@ -284,9 +301,9 @@ const SCENES = [
     disc(sky, 120, 34, 12, '#ffffff');
     const sea = layer();
     hills(sea, ridge(6, WORLD_W, 119, 7, 34).map((v, x) => (x > 330 && x < 560 ? Math.min(126, v + Math.abs(x - 445) * 0.09) : 127)), 128, '#6a9fb0', '#a9cfd2', '#86b9ba');
-    const water = canvas(WORLD_W, 60);
+    const water = new Paint(WORLD_W, 60);
     gradient(water, ['#2a86bd', '#2ba3c8', '#4cc9cf', '#a3e8d8'], 0, 60, 14);
-    sea.drawImage(water.canvas, 0, 126);
+    sea.stamp(water, 0, 126);
     // sailboat
     poly(sea, [[236, 137], [264, 137], [259, 143], [241, 143]], '#8d4a34');
     poly(sea, [[249, 106], [249, 135], [234, 135]], '#ffffff');
@@ -324,7 +341,15 @@ const SCENES = [
           const ph = (t * 0.22 + k * 0.5) % 1;
           g.globalAlpha = Math.sin(ph * Math.PI) * 0.9;
           g.fillStyle = '#f4ffff';
-          for (let x = 0; x < w; x += 2) g.fillRect(x, Math.round(164 + ph * 20 + Math.sin((x + cam) * 0.05 + k * 3) * 3), 2, k ? 1 : 2);
+          let from = 0;
+          let y = null;
+          for (let x = 0; x <= w + 1; x += 2) {
+            const next = x > w ? null : Math.round(164 + ph * 20 + Math.sin((x + cam) * 0.05 + k * 3) * 3);
+            if (next === y) continue;
+            if (y !== null) g.fillRect(from, y, x - from, k ? 1 : 2);
+            from = x;
+            y = next;
+          }
         }
         g.globalAlpha = 1;
       },
@@ -550,6 +575,8 @@ const SCENES = [
       poly(near, [[x - 21, 86], [x, 70], [x + 21, 86]], '#3a2a40');
     });
     [[390, 30], [540, 38]].forEach(([x, w]) => { rect(near, x, 160, w, 22, '#8b8ba3'); rect(near, x, 160, w, 2, '#b7b7cb'); for (let k = 3; k < w - 3; k += 3) rect(near, x + k, 166, 1, 11, '#55556c'); });
+    for (let u = 0; u < WORLD_W; u++) rect(near, u, 131 + 11 * Math.sin(((u % 128) / 128) * Math.PI), 1, 1, '#1b1830');
+    for (let x = 0; x <= 640; x += 128) rect(near, x - 1, 128, 2, 46, '#1b1830');
     return {
       layers: [[sky, 0], [far, 0.2], [mid, 0.5], [near, 1], 'fx'],
       fx(g, cam, w, t) {
@@ -559,15 +586,12 @@ const SCENES = [
           const x = Math.round(u - cam);
           if (x < -4 || x > w + 4) continue;
           const y = Math.round(132 + 11 * Math.sin((u % 128) / 128 * Math.PI));
-          g.fillStyle = '#1b1830';
-          for (let k = 0; k < 16; k++) g.fillRect(x + k, Math.round(131 + 11 * Math.sin(((u + k) % 128) / 128 * Math.PI)), 1, 1);
           g.globalAlpha = 0.16 + 0.05 * Math.sin(t * 2 + i);
-          disc(g, x, y + 2, 5, '#ffcf7a');
+          glow(g, x, y + 2, 5, 5, '#ffcf7a');
           g.globalAlpha = 1;
           g.fillStyle = '#fff0bd';
           g.fillRect(x - 1, y + 1, 2, 3);
         }
-        for (let x = 0; x <= 640; x += 128) rect(g, x - cam - 1, 128, 2, 46, '#1b1830');
       },
       tint: ['#6a4ab0', 0.14, '#ffc58a'], music: [-2, 'minor'],
     };
@@ -653,13 +677,16 @@ const SCENES = [
       });
     }
     flowers(near, r, 26, ['#ff5f7f', '#ff9d3d', '#e07bff']);
+    const water = new Paint(44, 138);
+    for (let x = 0; x < 44; x++) rect(water, x, 0, 1, 138, x % 7 < 2 ? '#d8f6ff' : '#9fdcee');
+    const fall = water.toCanvas();
     return {
       layers: [[sky, 0], [far, 0.2], [mid, 0.5], 'fx', [near, 1]],
       fx(g, cam, w, t) {
         const x0 = Math.round(290 - cam * 0.5);
+        if (x0 > w + 20 || x0 < -80) return;
+        g.drawImage(fall, x0, 46);
         for (let x = 0; x < 44; x++) {
-          g.fillStyle = x % 7 < 2 ? '#d8f6ff' : '#9fdcee';
-          g.fillRect(x0 + x, 46, 1, 138);
           const s = 70 + ((x * 37) % 50);
           for (let k = 0; k < 4; k++) {
             const y = ((t * s * 1.6 + x * 61 + k * 36) % 138) + 46;
@@ -669,7 +696,7 @@ const SCENES = [
         }
         for (let i = 0; i < 12; i++) {
           g.globalAlpha = 0.28;
-          disc(g, x0 + 22 + Math.sin(i * 2.4 + t * 0.7) * 30, 178 + Math.cos(i * 1.7 + t) * 5, 6 + (i % 4), '#eefcff');
+          glow(g, x0 + 22 + Math.sin(i * 2.4 + t * 0.7) * 30, 178 + Math.cos(i * 1.7 + t) * 5, 6 + (i % 4), 6 + (i % 4), '#eefcff');
         }
         g.globalAlpha = 1;
       },
@@ -746,10 +773,11 @@ const SCENES = [
         for (const q of weeds) {
           const x = q.x - cam;
           if (x < -12 || x > w + 12) continue;
-          for (let y = 0; y < q.h; y += 1) {
-            const dx = Math.sin(t * 1.3 + q.s + y * 0.07) * y * 0.13;
-            g.fillStyle = y % 6 < 3 ? '#2f9a72' : '#1f7560';
-            g.fillRect(Math.round(x + dx - (y % 6 < 3 ? 1 : 0)), Math.round(GROUND + 4 - y), 3, 1);
+          for (let y = 0; y < q.h; y += 3) {
+            const dx = Math.sin(t * 1.3 + q.s + (y + 1) * 0.07) * (y + 1) * 0.13;
+            const light = y % 6 < 3;
+            g.fillStyle = light ? '#2f9a72' : '#1f7560';
+            g.fillRect(Math.round(x + dx - (light ? 1 : 0)), GROUND + 2 - y, 3, 3);
           }
         }
       },
@@ -984,45 +1012,55 @@ const SCENES = [
     rect(near, 438, 166, 78, 20, '#7b4fc0');
     for (let u = 0; u < 82; u++) rect(near, 436 + u, 124, 1, 10 + (u % 10 > 2 && u % 10 < 7 ? 2 : 0), Math.floor(u / 10) % 2 ? '#fff1dd' : '#ff9d2e');
     [454, 470, 486, 500].forEach((x, i) => { disc(near, x, 160, 4, ['#ff7ad1', '#6ff3ff', '#ffd45e', '#a5e86a'][i]); disc(near, x, 153, 3, ['#ff7ad1', '#6ff3ff', '#ffd45e', '#a5e86a'][i]); });
+    for (let u = 0; u < WORLD_W; u++) rect(near, u, 100 + 15 * Math.sin(((u % 160) / 160) * Math.PI), 1, 1, '#1a1030');
+    // The wheel turns about 13 px a second at the rim, so 30 repaints a second is plenty.
+    const R = 58;
+    const C = 72;
+    const frame = new Paint(C * 2, 162);
+    line(frame, C, C, C - 26, C + 86, '#7a5ab0', 3);
+    line(frame, C, C, C + 26, C + 86, '#7a5ab0', 3);
+    for (let a = 0; a < 6.283; a += 0.016) rect(frame, C + Math.cos(a) * R, C + Math.sin(a) * R, 1, 2, '#b394e8');
+    const turning = new Paint(C * 2, 162);
+    const wheel = canvas(C * 2, 162);
+    let painted = -1;
     return {
       layers: [[sky, 0], [far, 0.2], 'fx', [mid, 0.5], [near, 1], 'weed'],
       // Ferris wheel
       fx(g, cam, w, t) {
-        const cx = 262 - cam * 0.35;
-        const cy = 96;
-        const R = 58;
-        line(g, cx, cy, cx - 26, 182, '#7a5ab0', 3);
-        line(g, cx, cy, cx + 26, 182, '#7a5ab0', 3);
-        for (let a = 0; a < 6.283; a += 0.016) rect(g, cx + Math.cos(a) * R, cy + Math.sin(a) * R, 1, 2, '#b394e8');
-        for (let i = 0; i < 12; i++) {
-          const a = t * 0.22 + (i * Math.PI) / 6;
-          const x = cx + Math.cos(a) * R;
-          const y = cy + Math.sin(a) * R;
-          line(g, cx, cy, x, y, '#6a4aa0');
-          for (let k = 1; k < 5; k++) rect(g, cx + Math.cos(a) * R * k * 0.2, cy + Math.sin(a) * R * k * 0.2, 1, 1, (i + k + Math.floor(t * 2)) % 3 ? '#ffd45e' : '#ff7ad1');
-          const c = ['#ff6f6f', '#6ff3ff', '#ffd45e', '#a5e86a'][i % 4];
-          rect(g, x - 4, y + 2, 9, 2, c);
-          rect(g, x - 3, y + 4, 1, 3, '#e9e0f2');
-          rect(g, x + 3, y + 4, 1, 3, '#e9e0f2');
-          rect(g, x - 4, y + 7, 9, 4, c);
+        const tick = Math.floor(t * 30);
+        if (tick !== painted) {
+          painted = tick;
+          const p = turning;
+          p.data.set(frame.data);
+          for (let i = 0; i < 12; i++) {
+            const a = t * 0.22 + (i * Math.PI) / 6;
+            const x = C + Math.cos(a) * R;
+            const y = C + Math.sin(a) * R;
+            line(p, C, C, x, y, '#6a4aa0');
+            for (let k = 1; k < 5; k++) rect(p, C + Math.cos(a) * R * k * 0.2, C + Math.sin(a) * R * k * 0.2, 1, 1, (i + k + Math.floor(t * 2)) % 3 ? '#ffd45e' : '#ff7ad1');
+            const c = ['#ff6f6f', '#6ff3ff', '#ffd45e', '#a5e86a'][i % 4];
+            rect(p, x - 4, y + 2, 9, 2, c);
+            rect(p, x - 3, y + 4, 1, 3, '#e9e0f2');
+            rect(p, x + 3, y + 4, 1, 3, '#e9e0f2');
+            rect(p, x - 4, y + 7, 9, 4, c);
+          }
+          disc(p, C, C, 5, '#ffd45e');
+          disc(p, C, C, 2, '#e0453c');
+          p.show(wheel);
         }
-        disc(g, cx, cy, 5, '#ffd45e');
-        disc(g, cx, cy, 2, '#e0453c');
+        g.drawImage(wheel.canvas, Math.round(262 - cam * 0.35) - C, 96 - C);
       },
       // bunting lights over the midway
       weed(g, cam, w, t) {
-        for (let u = 0; u < WORLD_W; u++) {
+        for (let u = 7; u < WORLD_W; u += 14) {
           const x = u - cam;
-          if (x < -3 || x > w + 3) continue;
+          if (x < -6 || x > w + 6) continue;
           const y = Math.round(100 + 15 * Math.sin(((u % 160) / 160) * Math.PI));
-          rect(g, x, y, 1, 1, '#1a1030');
-          if (u % 14 === 7) {
-            const c = ['#ffd45e', '#ff7ad1', '#6ff3ff'][Math.floor(u / 14) % 3];
-            g.globalAlpha = 0.16 + 0.06 * Math.sin(t * 2.2 + u);
-            disc(g, x, y + 3, 5, c);
-            g.globalAlpha = 1;
-            rect(g, x - 1, y + 1, 3, 3, c);
-          }
+          const c = ['#ffd45e', '#ff7ad1', '#6ff3ff'][Math.floor(u / 14) % 3];
+          g.globalAlpha = 0.16 + 0.06 * Math.sin(t * 2.2 + u);
+          glow(g, x, y + 3, 5, 5, c);
+          g.globalAlpha = 1;
+          rect(g, x - 1, y + 1, 3, 3, c);
         }
       },
       motes: new Drift(34, { vy: 16, vx: 6, sway: 16, colors: ['#ff7ad1', '#ffd45e', '#6ff3ff', '#a5e86a'], alpha: 0.9, flat: 1 }),
@@ -1065,6 +1103,20 @@ const SCENES = [
       const n = bayer(x, y) * 0.4 + (y - GROUND) / 60;
       rect(near, x, y, 1, 1, y === GROUND ? '#7a5660' : n < 0.3 ? '#51394a' : n < 0.6 ? '#40293a' : '#2c1b29');
     }
+    const HOT = ['#ffe36b', '#ff9a2e', '#f0602a'];
+    const lava = streams.map((pts) => {
+      const left = Math.floor(Math.min(...pts.map((p) => p[0]))) - 5;
+      const wide = Math.ceil(Math.max(...pts.map((p) => p[0]))) + 6 - left;
+      return { left, wide, img: HOT.map((c) => {
+        const p = new Paint(wide, 126);
+        pts.forEach(([x, y]) => {
+          const q = 2 + Math.round((y - 60) / 45);
+          rect(p, x - left - q / 2 - 1, y - 60, q + 2, 1, '#b5301c');
+          rect(p, x - left - q / 2, y - 60, q, 1, c);
+        });
+        return p.toCanvas();
+      }) };
+    });
     const cracks = [];
     for (let i = 0; i < 22; i++) {
       let x = r() * WORLD_W;
@@ -1078,6 +1130,16 @@ const SCENES = [
         y = ny;
       }
     }
+    const veins = Array.from({ length: 22 }, (_, i) => {
+      const own = cracks.filter((c) => c[4] === i);
+      const left = Math.floor(own[0][0]) - 1;
+      const wide = Math.ceil(own.at(-1)[2]) + 2 - left;
+      return { left, wide, img: ['#ff9a2e', '#e85a24'].map((c) => {
+        const p = new Paint(wide, VIEW_H - GROUND);
+        own.forEach(([x, y, nx, ny]) => line(p, x - left, y - GROUND, nx - left, ny - GROUND, c));
+        return p.toCanvas();
+      }) };
+    });
     const smoke = ['#2a1822', '#40242c', '#5e3232'];
     const cl = cloudSet(smoke, [4, 22, -8, 14, 32], 9, 0.1);
     return {
@@ -1085,14 +1147,20 @@ const SCENES = [
       fx(g, cam, w, t) {
         const o = -Math.round(cam * 0.4);
         // glow above the crater, then lava running down the slopes
-        for (let i = 0; i < 5; i++) { g.globalAlpha = 0.07 + 0.015 * Math.sin(t * 2 + i); ell(g, 330 + o, 54, 20 + i * 9, 10 + i * 7, '#ff9a3a'); }
+        for (let i = 0; i < 5; i++) { g.globalAlpha = 0.07 + 0.015 * Math.sin(t * 2 + i); glow(g, 330 + o, 54, 20 + i * 9, 10 + i * 7, '#ff9a3a'); }
         g.globalAlpha = 1;
-        streams.forEach((pts, i) => pts.forEach(([x, y]) => {
-          const k = Math.sin(y * 0.24 - t * 3.2 + i * 2);
-          const q = 2 + Math.round((y - 60) / 45);
-          rect(g, x + o - q / 2 - 1, y, q + 2, 1, '#b5301c');
-          rect(g, x + o - q / 2, y, q, 1, k > 0.35 ? '#ffe36b' : k > -0.3 ? '#ff9a2e' : '#f0602a');
-        }));
+        lava.forEach(({ left, wide, img }, i) => {
+          let from = 0;
+          let hot = -1;
+          for (let y = 0; y <= 126; y++) {
+            const k = Math.sin((y + 60) * 0.24 - t * 3.2 + i * 2);
+            const next = y === 126 ? -1 : k > 0.35 ? 0 : k > -0.3 ? 1 : 2;
+            if (next === hot) continue;
+            if (hot >= 0) g.drawImage(img[hot], 0, from, wide, y - from, left + o, 60 + from, wide, y - from);
+            from = y;
+            hot = next;
+          }
+        });
         // lava fountain
         for (let i = 0; i < 26; i++) {
           const p = (t * 0.55 + i * 0.137) % 1;
@@ -1102,10 +1170,9 @@ const SCENES = [
         }
       },
       weed(g, cam, w, t) {
-        for (const [x, y, nx, ny, i] of cracks) {
-          if (nx - cam < 0 || x - cam > w) continue;
-          line(g, x - cam, y, nx - cam, ny, Math.sin(t * 1.8 + i * 1.3) > 0 ? '#ff9a2e' : '#e85a24');
-        }
+        veins.forEach(({ left, wide, img }, i) => {
+          if (left + wide > cam && left - cam < w) g.drawImage(img[Math.sin(t * 1.8 + i * 1.3) > 0 ? 0 : 1], left - cam, GROUND);
+        });
       },
       motes: new Drift(70, { vy: -30, vx: 10, sway: 14, colors: ['#ff9a2e', '#ffe36b', '#e8502a'], alpha: 0.95, twinkle: 1 }),
       tint: ['#ff6a2a', 0.13, '#ffc07a'], music: [-6, 'minor'],
@@ -1207,7 +1274,7 @@ const SCENES = [
           if (x < -8 || x > w + 8) continue;
           const f = Math.sin(t * 7 + u) > 0 ? 1 : 0;
           g.globalAlpha = 0.17 + 0.03 * f;
-          disc(g, x, GROUND - 3, 7, '#ffb84a');
+          glow(g, x, GROUND - 3, 7, 7, '#ffb84a');
           g.globalAlpha = 1;
           rect(g, x - 1, GROUND - 3, 3, 3, '#ff9d2e');
           rect(g, x, GROUND - 5 - f, 1, 4 + f, '#fff3b0');
@@ -1221,7 +1288,7 @@ const SCENES = [
 
 export function buildScene(i) {
   const s = SCENES[i]();
-  s.layers = s.layers.map((l) => (Array.isArray(l) ? [l[0].canvas, l[1]] : l));
+  s.layers = s.layers.map((l) => (Array.isArray(l) ? [l[0].toCanvas(), l[1]] : l));
   return s;
 }
 
@@ -1237,8 +1304,13 @@ export function drawScene(g, s, cam, w, t) {
 }
 
 // Mirror of the scene in standing water, broken up by ripples.
+const MIRROR_Y = 110;
+let mirror = null;
 export function drawPuddles(g, s, cam, w, t) {
-  if (!s.puddles) return;
+  if (!s.puddles?.some(([px, , pw]) => px - cam >= -pw && px - cam <= w + pw)) return;
+  // Copy the reflected strip once; reading the live canvas for every row is slow.
+  if (mirror?.canvas.width !== w) mirror = canvas(w, FEET - MIRROR_Y);
+  mirror.drawImage(g.canvas, 0, MIRROR_Y, w, FEET - MIRROR_Y, 0, 0, w, FEET - MIRROR_Y);
   for (const [px, py, pw] of s.puddles) {
     const cx = px - cam;
     if (cx < -pw || cx > w + pw) continue;
@@ -1251,7 +1323,7 @@ export function drawPuddles(g, s, cam, w, t) {
       const wob = Math.round(Math.sin(t * 5 + y * 1.3) * 1.2);
       const src = Math.max(0, Math.round(FEET - 8 - (y + ry) * 4.5));
       g.globalAlpha = 0.62;
-      g.drawImage(g.canvas, Math.max(0, x0 + wob), src, x1 - x0, 1, x0, py + y, x1 - x0, 1);
+      g.drawImage(mirror.canvas, Math.max(0, x0 + wob), src - MIRROR_Y, x1 - x0, 1, x0, py + y, x1 - x0, 1);
       g.globalAlpha = 0.25;
       g.fillStyle = '#9fb9d6';
       g.fillRect(x0, py + y, x1 - x0, 1);

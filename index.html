@@ -6,13 +6,21 @@
   <meta name="theme-color" content="#1d1420" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Nova's Catch Adventure</title>
-  <link rel="stylesheet" href="style.css?v=2.2.1" />
+  <link rel="stylesheet" href="style.css?v=2.3.0" />
+  <link rel="modulepreload" href="src/game.js" />
+  <link rel="modulepreload" href="src/levels.js" />
+  <link rel="modulepreload" href="src/sprites.js" />
+  <link rel="modulepreload" href="src/dogs.js" />
+  <link rel="modulepreload" href="src/pixel.js" />
+  <link rel="modulepreload" href="src/audio.js" />
+  <link rel="modulepreload" href="src/state/Leaderboard.js" />
 </head>
 <body>
   <div id="rotate"><p><b>Turn your phone sideways</b><br />Nova needs room to run.</p></div>
 
   <main id="stage">
     <canvas id="screen" aria-label="Nova's Catch Adventure game"></canvas>
+    <canvas id="pops" aria-hidden="true" hidden></canvas>
 
     <div id="hud" hidden>
       <div class="left">
@@ -90,6 +98,6 @@
     </section>
   </main>
 
-  <script type="module" src="src/main.js?v=2.2.1"></script>
+  <script type="module" src="src/main.js?v=2.3.0"></script>
 </body>
 </html>
