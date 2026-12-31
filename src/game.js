@@ -110,9 +110,9 @@ export class Game {
     if (this.scene) this.sprite = this.lit(this.scene);
   }
 
-  lit(scene, id = this.dogId) {
+  lit(scene) {
     scene.dogs ??= {};
-    return (scene.dogs[id] ??= lightNova(this.sheets[id], ...scene.tint));
+    return (scene.dogs[this.dogId] ??= lightNova(this.sheets[this.dogId], ...scene.tint));
   }
 
   // Paint a level's scenery, or fetch it if it was painted recently. Calling
@@ -123,11 +123,8 @@ export class Game {
     this.scenes.set(i, scene);
     if (this.scenes.size > 3) this.scenes.delete(this.scenes.keys().next().value);
     this.lit(scene);
-    if (LEVELS[i].rivals) this.others().forEach((id) => this.lit(scene, id));
     return scene;
   }
-
-  others() { return Object.keys(DOGS).filter((id) => id !== this.dogId); }
 
   load(i, attract = false) {
     this.level = i;
@@ -143,7 +140,7 @@ export class Game {
     this.bolt = null;
     this.splats = [];
     this.beam = 0;
-    this.rivals = this.cfg.rivals ? this.others().map((id, k) => ({ id, x: k ? 520 : 120, vx: 0, v: k ? 165 : 140, face: 1, wait: 1.5, at: 0 })) : [];
+    this.rivals = this.cfg.rivals ? ['corgi', 'jimothy'].map((id, k) => ({ id, x: k ? 520 : 120, vx: 0, v: k ? 165 : 140, face: 1, wait: 1.5, at: 0 })) : [];
     this.boss = this.cfg.boss ? { x: WORLD_W / 2, dir: 1, shock: 0, at: 0 } : null;
     Object.assign(this.scene, { left: 1, party: false, calm: this.calm });
     this.caught = 0;
@@ -365,11 +362,12 @@ export class Game {
     else if (Math.random() < dt * 0.5) b.dir *= -1;
   }
 
-  // Rival dogs chase whatever is nearest and rest after each steal.
+  // Rivals chase whatever is nearest and rest after each steal.
   moveRival(q, dt) {
     q.at += dt;
     q.wait -= dt;
-    const near = this.items.filter((o) => !o.d.bad && o.type !== 'bone' && o.y > 80).sort((a, b) => Math.abs(a.x - q.x) - Math.abs(b.x - q.x))[0];
+    const near = this.items.filter((o) => !o.d.bad && o.type !== 'bone' && o.y > 80 && !this.rivals.some((k) => k !== q && k.goal === o)).sort((a, b) => Math.abs(a.x - q.x) - Math.abs(b.x - q.x))[0];
+    q.goal = near;
     const dx = near && q.wait <= 0 ? near.x - q.x : 0;
     const dir = Math.abs(dx) > 8 ? Math.sign(dx) : 0;
     q.vx += clamp(dir * q.v - q.vx, -700 * dt, 700 * dt);
@@ -378,7 +376,7 @@ export class Game {
     if (near && q.wait <= 0 && Math.abs(dx) < 20 && near.y > FEET - 62) {
       this.items.splice(this.items.indexOf(near), 1);
       q.wait = 0.8;
-      this.pop('Stolen!', q.x, FEET - 50, '#ffb0a0');
+      this.pop(q.id === 'jimothy' ? 'Jimothy got it!' : 'Corgi got it!', q.x, FEET - 50, '#ffb0a0');
     }
   }
 
@@ -582,13 +580,13 @@ export class Game {
     return [Math.floor(p.at * fps) % a.n, a.row];
   }
 
-  drawNova(x, y, face, [col, row], alpha = 1, sheet = this.sprite) {
+  drawNova(x, y, face, [col, row], alpha = 1) {
     const g = this.g;
     g.save();
     g.globalAlpha = alpha;
     g.translate(Math.round(x), Math.round(y));
     if (face > 0) g.scale(-1, 1); // the sheet faces left
-    g.drawImage(sheet, col * NOVA_W, row * NOVA_H, NOVA_W, NOVA_H, -NOVA_W / 2, -NOVA_H + 1, NOVA_W, NOVA_H);
+    g.drawImage(this.sprite, col * NOVA_W, row * NOVA_H, NOVA_W, NOVA_H, -NOVA_W / 2, -NOVA_H + 1, NOVA_W, NOVA_H);
     g.restore();
   }
 
@@ -706,7 +704,13 @@ export class Game {
       const run = Math.abs(q.vx) > 24;
       g.globalAlpha = 0.3;
       ell(g, q.x - cam, FEET - 3, 18, 2, '#101020');
-      this.drawNova(q.x - cam, FEET - 4, q.face, [Math.floor(q.at * (run ? 13 : 7)) % 8, run ? 3 : 0], 1, this.lit(scene, q.id));
+      g.globalAlpha = 1;
+      const s = SPRITES[q.id][run ? Math.floor(q.at * 11) % 4 : 4 + (Math.floor(q.at * 3) % 2)];
+      g.save();
+      g.translate(Math.round(q.x - cam), FEET - 2 - s.height);
+      if (q.face < 0) g.scale(-1, 1);
+      g.drawImage(s, -s.width / 2, 0);
+      g.restore();
     }
     g.globalAlpha = 1;
     for (const q of this.ghosts) this.drawNova(q.x - cam, q.y, q.face, q.f, q.t * 1.4);

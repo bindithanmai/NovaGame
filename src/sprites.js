@@ -425,6 +425,53 @@ export const SPRITES = {
     disc(g, 8, 8, 4.4, '#4a7a34');
     disc(g, 7, 7, 2.4, '#8ac05a');
   }),
+  // Dog Park rivals: four running frames, then two standing ones.
+  jimothy: make(48, 36, (g, f) => {
+    const s = f < 4 ? [7, 2, -6, -1][f] : 0;
+    const y = f < 4 ? [-1, 0, 1, 0][f] : 0;
+    const sway = f === 5 ? 2 : 0;
+    [[14, -s], [30, s]].forEach(([x, d]) => line(g, x, 23 + y, x + d, 33, '#b85f22', 3));
+    line(g, 9, 19 + y, 4 + sway, 12 + y, '#e8893a', 3);
+    line(g, 4 + sway, 12 + y, 6 + sway, 4 + y, '#e8893a', 3);
+    rect(g, 5 + sway, 2 + y, 3, 4, '#fff1dc');
+    ell(g, 21, 20 + y, 13, 6, '#e8893a');
+    ell(g, 21, 24 + y, 9, 2, '#fff1dc');
+    [14, 19, 24].forEach((x) => rect(g, x, 14 + y, 2, 6, '#b85f22'));
+    [[17, -s * 0.6], [33, s * 0.6]].forEach(([x, d]) => { line(g, x, 23 + y, x + d, 32, '#e8893a', 3); rect(g, x + d - 1, 32, 4, 2, '#fff1dc'); });
+    poly(g, [[31, 9 + y], [32, 1 + y], [37, 6 + y]], '#e8893a');
+    poly(g, [[38, 6 + y], [43, 1 + y], [43, 9 + y]], '#e8893a');
+    rect(g, 33, 4 + y, 1, 3, '#ffb0b0');
+    rect(g, 41, 4 + y, 1, 3, '#ffb0b0');
+    ell(g, 37, 12 + y, 7, 6, '#e8893a');
+    [35, 38].forEach((x) => rect(g, x, 6 + y, 1, 3, '#b85f22'));
+    ell(g, 40, 15 + y, 4, 2.4, '#fff1dc');
+    [[35, 10], [40, 10]].forEach(([x, u]) => { rect(g, x, u + y, 3, 3, '#c8f07a'); rect(g, x + 1, u + y, 1, 3, INK); rect(g, x, u - 1 + y, 3, 1, '#8a4318'); });
+    rect(g, 40, 14 + y, 2, 1, '#e8607a');
+    rect(g, 39, 16 + y, 4, 1, '#8a4318');
+  }, 6),
+  corgi: make(50, 34, (g, f) => {
+    const s = f < 4 ? [6, 2, -5, -1][f] : 0;
+    const y = f < 4 ? [-1, 0, 1, 0][f] : 0;
+    [[13, -s], [31, s]].forEach(([x, d]) => line(g, x, 24 + y, x + d, 31, '#d8c8b4', 3));
+    ell(g, 7, 17 + y - (f % 2), 3, 3, '#fff6e8');
+    ell(g, 21, 20 + y, 14, 6.5, '#d98a3c');
+    ell(g, 15, 17 + y, 8, 3, '#eda85a');
+    ell(g, 22, 25 + y, 11, 2, '#fff6e8');
+    ell(g, 32, 21 + y, 5, 6, '#fff6e8');
+    [[17, -s * 0.6], [34, s * 0.6]].forEach(([x, d]) => line(g, x, 24 + y, x + d, 31, '#fff6e8', 4));
+    poly(g, [[31, 9 + y], [31, 0 + y], [36, 5 + y]], '#d98a3c');
+    poly(g, [[37, 5 + y], [42, 0 + y], [42, 9 + y]], '#d98a3c');
+    rect(g, 32, 4 + y, 1, 3, '#ffc4b4');
+    rect(g, 40, 4 + y, 1, 3, '#ffc4b4');
+    ell(g, 37, 11 + y, 6.5, 5.5, '#d98a3c');
+    rect(g, 37, 6 + y, 2, 6, '#fff6e8');
+    ell(g, 42, 14 + y, 4.5, 2.8, '#fff6e8');
+    rect(g, 45, 12 + y, 3, 2, INK);
+    rect(g, 40, 9 + y, 2, 3, INK);
+    rect(g, 40, 9 + y, 1, 1, '#ffffff');
+    rect(g, 42, 17 + y, 3, 3, '#ff7a94');
+    rect(g, 32, 17 + y, 6, 2, '#3f7fd0');
+  }, 6),
   // The boss: two running frames, then a startled one.
   squirrel: make(42, 36, (g, f) => {
     const s = f === 2 ? -2 : 0;

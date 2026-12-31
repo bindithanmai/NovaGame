@@ -59,8 +59,8 @@ export const LEVELS = [
     mix: { dragonfly: 4, pinecone: 5, ball: 3, duck: 2 }, tip: 'Worth the hike. Mind the mosquitoes.' },
   { name: 'Halloween', quota: 55, time: 42, every: 0.34, max: 7, speed: 1.65, special: 'candy', hazard: 'ghost',
     mix: { candy: 8, ball: 3, balloon: 2 }, tip: 'Trick or treat! Steer clear of the ghosts.' },
-  // Special rules: tilt (rolling deck), gaps (holes to jump), rivals (dogs that
-  // steal), paint (catches colour the scene), dark (flashlight), boss (squirrel).
+  // Special rules: tilt (rolling deck), gaps (holes to jump), rivals (a cat and
+  // a corgi that steal), paint (catches colour the scene), dark (flashlight), boss (squirrel).
   { name: 'Pike Place Market', quota: 48, time: 38, every: 0.38, max: 6, speed: 1.56, special: 'crab', hazard: 'cart',
     mix: { salmon: 5, crab: 4, ball: 2, newspaper: 1 }, tip: 'Catch the fish! Jump the runaway carts.' },
   { name: 'Ferry Ride', quota: 46, time: 38, every: 0.38, max: 6, speed: 1.5, special: 'fries', hazard: 'gull', tilt: 80, grip: 0.6,
@@ -80,7 +80,7 @@ export const LEVELS = [
   { name: 'Holi', quota: 50, time: 40, every: 0.35, max: 7, speed: 1.6, special: 'powder', hazard: 'waterballoon', paint: true,
     mix: { powder: 8, ball: 3 }, tip: 'Every catch brings the colour back!' },
   { name: 'Dog Park', quota: 54, time: 42, every: 0.36, max: 6, speed: 1.5, special: 'stick', rivals: true,
-    mix: { stick: 5, ball: 5, frisbee: 3 }, tip: 'Get there before the other dogs do!' },
+    mix: { stick: 5, ball: 5, frisbee: 3 }, tip: 'Beat Jimothy the cat and the corgi to it!' },
   { name: 'Bath Time', quota: 48, time: 40, every: 0.36, max: 7, speed: 1.5, special: 'duckie', hazard: 'shampoo', grip: 0.2,
     mix: { duckie: 6, bubble: 4, ball: 2 }, tip: 'Soapy floor! Mind the shampoo.' },
   { name: "Vet's Office", quota: 50, time: 40, every: 0.36, max: 7, speed: 1.6, special: 'treat', hazard: 'cone',
