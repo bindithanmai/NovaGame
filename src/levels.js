@@ -41,7 +41,7 @@ export const LEVELS = [
   { name: 'Volcano', quota: 46, time: 38, every: 0.4, max: 6, speed: 1.6, special: 'gem', hazard: 'meteor',
     mix: { gem: 6, ball: 3, frisbee: 2 }, tip: 'Look out for lava rocks!' },
   { name: 'Festival of Lights', quota: 50, time: 40, every: 0.37, max: 7, speed: 1.6, special: 'idli', hazard: 'cracker',
-    mix: { idli: 7, kite: 2, ball: 3, balloon: 2 }, tip: 'Nova has waited 14 levels for these idlis!' },
+    mix: { idli: 7, kite: 2, ball: 3, balloon: 2 }, tip: 'Fourteen levels of waiting for these idlis!' },
 ];
 
 const LEAF = ['#2c6b3c', '#46974a', '#74bf55', '#b4e070'];

@@ -117,6 +117,7 @@ export const audio = {
   miss() { tone(220, 0.2, { to: 120, vol: 0.12 }); },
   hurt() { tone(330, 0.3, { to: 80, type: 'sawtooth', vol: 0.14 }); noise(0.12, { vol: 0.18 }); },
   thunder() { noise(1.8, { freq: 190, vol: 0.9 }); noise(0.2, { freq: 2600, vol: 0.28 }); },
+  chomp() { noise(0.07, { freq: 1200, vol: 0.3 }); tone(180, 0.14, { to: 90, type: 'square', vol: 0.14 }); },
   tick() { tone(880, 0.05, { type: 'square', vol: 0.05 }); },
   zoom() { [0, 4, 7, 12, 16, 19].forEach((n, i) => tone(hz(n), 0.16, { type: 'square', vol: 0.09, at: i * 0.055 })); },
   win() { [0, 4, 7, 12, 7, 12, 16].forEach((n, i) => tone(hz(n), 0.24, { vol: 0.18, at: i * 0.09 })); },

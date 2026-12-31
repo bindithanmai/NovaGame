@@ -114,7 +114,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
 .panel h1 { font-size: 2.3em; line-height: 1.1; color: var(--gold); margin-bottom: 0.5em; }
 .panel h2 { font-size: 1.7em; line-height: 1.2; color: var(--gold); margin-bottom: 0.5em; }
 .cols h2, .panel h3 { font-size: 1.1em; margin-bottom: 0.4em; color: var(--cream); }
-.cols { display: grid; grid-template-columns: auto 14em; gap: 2em; text-align: left; }
+.cols { display: grid; grid-template-columns: auto 18em; gap: 2em; text-align: left; }
 #play { width: 100%; font-size: 1.6em; }
 .keys { margin: 0.8em 0; font-weight: 400; }
 kbd { font: inherit; font-weight: 700; background: #4b3a52; border-radius: 0.3em; padding: 0.05em 0.45em; }
@@ -122,6 +122,12 @@ kbd { font: inherit; font-weight: 700; background: #4b3a52; border-radius: 0.3em
 #levels button { display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 4.4em; padding: 0.4em 0.2em 0.2em; }
 #levels button:disabled { opacity: 0.4; cursor: default; filter: grayscale(1); }
 #levels canvas { image-rendering: pixelated; max-height: 2.2em; max-width: 4em; object-fit: contain; }
+#dogs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5em; }
+#dogs button { display: flex; flex-direction: column; align-items: center; padding: 0.3em 0.2em; }
+#dogs button[aria-pressed="true"] { background: #7a4a5e; box-shadow: inset 0 0 0 0.18em var(--gold); }
+#dogs canvas { width: 100%; image-rendering: pixelated; background: #9cc7d8; border-radius: 0.3em; }
+#perk { font-weight: 400; margin: 0.4em 0 0.7em; min-height: 2.7em; }
+@media (pointer: coarse) { .keys { display: none; } #play { margin-bottom: 0.4em; } }
 .stars { letter-spacing: 0.05em; }
 .stars i { font-style: normal; color: #7a6a80; }
 .stars i.on { color: var(--gold); }

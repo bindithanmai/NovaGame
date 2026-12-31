@@ -1,6 +1,12 @@
 # Nova's Catch Adventure
 
-Nova the fox-red Labrador runs, jumps and dashes to catch things across fifteen levels.
+Nova the fox-red Labrador and her friends run, jump and dash to catch things across fifteen levels.
+
+| Dog | Breed | Strength |
+|-----|-------|----------|
+| Nova | Labrador | Zoomies last 6.5 s instead of 5 |
+| Mira | Aussiedoodle | Triple jump, mid-air catches score 2x; runs a little slower |
+| Shadow | German shepherd | Fastest, and a long dash that destroys hazards; jumps a little lower |
 
 ## Controls
 
@@ -24,6 +30,7 @@ Plain ES modules and canvas: no build step, framework or CDN.
 | `src/levels.js` | Level rules (`LEVELS`), scenery and weather |
 | `src/game.js` | Physics, item behaviour (`ITEMS`), rendering |
 | `src/sprites.js` | Item sprites and Nova's animations |
+| `src/dogs.js` | The three dogs: abilities, and coats built from Nova's frames |
 | `src/pixel.js` | Pixel-art drawing primitives |
 | `src/audio.js` | Synthesised sound and music |
 | `src/main.js` | Menus, HUD, input, frame loop |

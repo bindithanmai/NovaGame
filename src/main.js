@@ -1,6 +1,7 @@
 // UI, input and the frame loop.
 import { Game, LEVELS, VIEW_H, WORLD_W } from './game.js';
-import { loadNova, SPRITES } from './sprites.js';
+import { SPRITES } from './sprites.js';
+import { DOGS, loadDogs } from './dogs.js';
 import { audio } from './audio.js';
 import { canvas } from './pixel.js';
 import Leaderboard from './state/Leaderboard.js';
@@ -83,7 +84,7 @@ function hud() {
   set('time', 'class', game.time <= 5 ? 'low' : '');
   set('count', 'text', `${Math.min(game.caught, game.cfg.quota)}/${game.cfg.quota}`);
   set('fill', '--p', String(Math.min(1, game.caught / game.cfg.quota)));
-  set('zfill', '--p', String(game.zooming > 0 ? game.zooming / 5 : game.zoom));
+  set('zfill', '--p', String(game.zooming > 0 ? game.zooming / game.dog.zoom : game.zoom));
   set('zoom', 'class', game.zooming > 0 ? 'on' : '');
   set('lives', 'text', '♥'.repeat(game.lives) + '♡'.repeat(3 - game.lives));
   const mult = Math.min(5, 1 + Math.floor(game.combo / 4)) * (game.zooming > 0 ? 2 : 1);
@@ -103,8 +104,8 @@ function sound() {
   $('mute').setAttribute('aria-pressed', String(!audio.muted));
 }
 
-async function scores(el) {
-  const list = (await Leaderboard.load()).slice(0, 5);
+async function scores(el, n = 5) {
+  const list = (await Leaderboard.load()).slice(0, n);
   el.replaceChildren(...list.map((e) => {
     const li = document.createElement('li');
     const n = document.createElement('span');
@@ -127,6 +128,30 @@ function icon(type) {
   return c;
 }
 
+// Dog picker: the sleeping dog behind the menu changes with the choice.
+function dogs() {
+  $('dogs').replaceChildren(...Object.entries(DOGS).map(([id, d]) => {
+    const b = document.createElement('button');
+    b.setAttribute('aria-pressed', String(id === game.dogId));
+    b.setAttribute('aria-label', `${d.name}, ${d.breed}`);
+    const c = document.createElement('canvas');
+    c.width = 54;
+    c.height = 38;
+    c.getContext('2d').drawImage(game.sheets[id], 6, 10, 54, 38, 0, 0, 54, 38);
+    const n = document.createElement('span');
+    n.textContent = d.name;
+    b.append(c, n);
+    b.onclick = () => {
+      game.setDog(id);
+      try { localStorage.setItem('nova-dog', id); } catch { /* storage blocked */ }
+      dogs();
+      $('dogs').querySelector('[aria-pressed=true]').focus();
+    };
+    return b;
+  }));
+  $('perk').innerHTML = `<b>${game.dog.breed}.</b> ${game.dog.perk}`;
+}
+
 function menu() {
   mode = 'menu';
   audio.stopMusic();
@@ -144,7 +169,8 @@ function menu() {
     return b;
   }));
   show('menu');
-  scores($('top'));
+  dogs();
+  scores($('top'), 3);
 }
 
 function newGame(i) {
@@ -197,7 +223,7 @@ function end(title, won) {
   mode = 'card';
   $('endTitle').textContent = title;
   $('endScore').textContent = game.score.toLocaleString();
-  $('endNote').textContent = won ? `All ${LEVELS.length} levels done. Nova has earned her idlis.` : `You reached level ${game.level + 1}, ${game.cfg.name}.`;
+  $('endNote').textContent = won ? `All ${LEVELS.length} levels done. ${game.dog.name} has earned those idlis.` : `You reached level ${game.level + 1}, ${game.cfg.name}.`;
   $('saveForm').hidden = false;
   $('save').disabled = false;
   $('retry').textContent = won ? 'Play again' : `Retry level ${game.level + 1}`;
@@ -209,7 +235,7 @@ function end(title, won) {
 // ── Game events ───────────────────────────────────────────────────────────
 function on(ev, d) {
   if (ev === 'catch') { audio.catch(d.combo); navigator.vibrate?.(12); }
-  else if (ev === 'zoom') { audio.zoom(); audio.music(...game.scene.music, true); setTimeout(() => mode === 'play' && game.zooming <= 0 && !game.done && audio.music(...game.scene.music), 5200); }
+  else if (ev === 'zoom') { audio.zoom(); audio.music(...game.scene.music, true); setTimeout(() => mode === 'play' && game.zooming <= 0 && !game.done && audio.music(...game.scene.music), game.dog.zoom * 1000 + 200); }
   else if (ev === 'hurt') { audio.hurt(); navigator.vibrate?.(60); }
   else if (ev === 'win') {
     audio.stopMusic();
@@ -305,8 +331,8 @@ function frame(now) {
 }
 
 (async () => {
-  const sheet = await loadNova();
-  game = new Game(buf, sheet, on);
+  game = new Game(buf, await loadDogs(), on);
+  try { game.setDog(localStorage.getItem('nova-dog')); } catch { /* storage blocked */ }
   game.calm = calm.matches;
   calm.addEventListener('change', () => { game.calm = calm.matches; });
   game.load(0, true);

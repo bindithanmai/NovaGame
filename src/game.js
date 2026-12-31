@@ -2,6 +2,7 @@
 import { SPRITES, ANIM, NOVA_W, NOVA_H, lightNova } from './sprites.js';
 import { LEVELS, buildScene, drawScene, drawPuddles, drawFront, VIEW_H, WORLD_W, GROUND, FEET } from './levels.js';
 import { ell } from './pixel.js';
+import { DOGS } from './dogs.js';
 
 const RUN = 185;
 const GRAV = 900;
@@ -43,9 +44,11 @@ const rand = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export class Game {
-  constructor(g, sheet, on = () => {}) {
+  constructor(g, sheets, on = () => {}) {
     this.g = g;
-    this.sheet = sheet;
+    this.sheets = sheets;
+    this.dog = DOGS.nova;
+    this.dogId = 'nova';
     this.on = on; // (event, detail) => void
     this.calm = false;
     this.t = 0;
@@ -55,11 +58,17 @@ export class Game {
     this.lives = 3;
   }
 
+  setDog(id) {
+    this.dogId = DOGS[id] ? id : 'nova';
+    this.dog = DOGS[this.dogId];
+    if (this.scene) this.sprite = lightNova(this.sheets[this.dogId], ...this.scene.tint);
+  }
+
   load(i, attract = false) {
     this.level = i;
     this.cfg = LEVELS[i];
     this.scene = buildScene(i);
-    this.nova = lightNova(this.sheet, ...this.scene.tint);
+    this.setDog(this.dogId);
     this.p = { x: WORLD_W / 2, y: FEET, vx: 0, vy: 0, face: 1, jumps: 0, dash: 0, cool: 0, stun: 0, safe: 0, buffer: 0, coyote: 0, anim: attract ? 'sleep' : 'idle', at: 0 };
     this.cam = clamp(this.p.x - this.w / 2, 0, WORLD_W - this.w);
     this.items = [];
@@ -171,7 +180,7 @@ export class Game {
     this.best = Math.max(this.best, this.combo);
     this.caught++;
     const mult = Math.min(5, 1 + Math.floor(this.combo / 4)) * (this.zooming > 0 ? 2 : 1);
-    const pts = Math.round(o.d.pts * mult * (air ? 1.5 : 1));
+    const pts = Math.round(o.d.pts * mult * (air ? this.dog.air : 1));
     this.score += pts;
     if (this.zooming <= 0) this.zoom = Math.min(1, this.zoom + 0.09 + (air ? 0.03 : 0));
     this.pop(`+${pts}`, o.x, o.y - 8, air ? '#8ff0ff' : '#fff3b0', mult > 2);
@@ -187,7 +196,7 @@ export class Game {
     this.on('catch', { combo: this.combo });
     if (this.zoom >= 1) {
       this.zoom = 0;
-      this.zooming = 5;
+      this.zooming = this.dog.zoom;
       this.pop('ZOOMIES!', this.p.x, this.p.y - 66, '#ff7ad1', true);
       this.on('zoom');
     }
@@ -285,23 +294,23 @@ export class Game {
     const dir = p.stun > 0 || this.done ? 0 : (i.right ? 1 : 0) - (i.left ? 1 : 0);
     if (dir) p.face = dir;
     if (p.dash <= 0 && p.stun <= 0) {
-      const goal = dir * RUN * boost;
+      const goal = dir * RUN * this.dog.run * boost;
       const turning = dir && Math.sign(p.vx) === -dir;
       const acc = (dir ? (turning ? 2400 : 1500) : 1500) * grip * dt;
       if (turning && ground && Math.abs(p.vx) > 90 && Math.random() < 0.4) this.dust(1);
       p.vx += clamp(goal - p.vx, -acc, acc);
     }
     if (i.dash && p.cool <= 0 && p.stun <= 0 && !this.done) {
-      p.dash = 0.17;
+      p.dash = this.dog.dash;
       p.cool = 0.6;
       p.vx = p.face * 400;
       p.vy = Math.min(p.vy, 0) * 0.3;
       this.dust(7);
       this.on('dash');
     }
-    if (p.buffer > 0 && p.stun <= 0 && !this.done && (p.coyote > 0 || p.jumps < 2)) {
-      p.jumps = p.coyote > 0 ? 1 : 2;
-      p.vy = -(p.jumps === 1 ? JUMP : JUMP * 0.86) * (low < 1 ? 0.84 : 1);
+    if (p.buffer > 0 && p.stun <= 0 && !this.done && (p.coyote > 0 || p.jumps < this.dog.jumps)) {
+      p.jumps = p.coyote > 0 ? 1 : Math.max(2, p.jumps + 1);
+      p.vy = -JUMP * this.dog.jump * (p.jumps === 1 ? 1 : 0.86) * (low < 1 ? 0.84 : 1);
       p.buffer = 0;
       p.coyote = 0;
       p.y = Math.min(p.y, FEET - 0.1);
@@ -401,7 +410,13 @@ export class Game {
       if (Math.abs(o.x - p.x) < hx + d.r * 0.7 && o.y > p.y - top - d.r * 0.6 && o.y < p.y + 6 + d.r) {
         if (!d.bad) { if (p.stun <= 0) { this.catch(o); return false; } }
         else if (this.zooming > 0) { this.burst(o.x, o.y, ['#ff7ad1', '#ffffff'], 12); return false; }
-        else if (p.safe <= 0) { this.hurt(o.x); if (d.burst) this.burst(o.x, o.y, d.burst); return false; }
+        else if (this.dog.bite && p.dash > 0) {
+          this.score += 30;
+          this.pop('Chomp! +30', o.x, o.y - 10, '#ffcf3f', true);
+          this.burst(o.x, o.y, d.burst || ['#ffffff', '#ffcf3f'], 14, 120);
+          this.on('chomp');
+          return false;
+        } else if (p.safe <= 0) { this.hurt(o.x); if (d.burst) this.burst(o.x, o.y, d.burst); return false; }
       }
 
       if (o.y > FEET - d.r * 0.6 && o.vy > 0 && d.bounce !== undefined) {
@@ -451,7 +466,7 @@ export class Game {
     g.globalAlpha = alpha;
     g.translate(Math.round(x), Math.round(y));
     if (face > 0) g.scale(-1, 1); // the sheet faces left
-    g.drawImage(this.nova, col * NOVA_W, row * NOVA_H, NOVA_W, NOVA_H, -NOVA_W / 2, -NOVA_H + 1, NOVA_W, NOVA_H);
+    g.drawImage(this.sprite, col * NOVA_W, row * NOVA_H, NOVA_W, NOVA_H, -NOVA_W / 2, -NOVA_H + 1, NOVA_W, NOVA_H);
     g.restore();
   }
 
