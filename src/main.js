@@ -268,6 +268,13 @@ for (const b of document.querySelectorAll('#touch button')) {
   for (const ev of ['pointerup', 'pointercancel']) b.addEventListener(ev, () => { b.classList.remove('down'); press(k, false); });
 }
 
+// iOS Safari ignores the viewport zoom limits, so cancel its gestures directly.
+// Taps on menus and the Pause button must still become clicks.
+$('stage').addEventListener('touchstart', (e) => {
+  if (e.cancelable && !e.target.closest('.panel, #hud button')) e.preventDefault();
+}, { passive: false });
+for (const ev of ['gesturestart', 'dblclick']) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
+
 $('play').onclick = () => newGame(0);
 $('mute').onclick = () => { audio.unlock(); audio.toggle(); sound(); };
 $('pauseBtn').onclick = () => pause(true);

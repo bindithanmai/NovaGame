@@ -6,7 +6,9 @@
   --u: min(1vw, 1.78vh);
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; touch-action: none; }
+/* Menus still scroll with a finger, but never zoom */
+.panel, .panel * { touch-action: pan-y; }
 [hidden] { display: none !important; }
 
 html, body {
@@ -20,6 +22,7 @@ html, body {
   -webkit-tap-highlight-color: transparent;
   -webkit-user-select: none;
   user-select: none;
+  -webkit-touch-callout: none;
 }
 
 #stage { position: fixed; inset: 0; display: grid; place-items: center; }
