@@ -139,7 +139,65 @@ export const SPRITES = {
     rect(g, 4, 4, 9, 1, '#fff3ae');
     rect(g, 3, 2, 1, 1, '#ffffff');
   }),
+  kite: make(27, 19, (g, f) => {
+    poly(g, [[13, 7], [19, 1], [25, 7], [19, 14]], '#e8453c');
+    poly(g, [[19, 1], [25, 7], [19, 7]], '#ffd45e');
+    poly(g, [[13, 7], [19, 7], [19, 14]], '#3f9be0');
+    for (let x = 1; x < 13; x++) rect(g, x, 10 + Math.round(Math.sin(x * 0.8 + f * 1.57) * 2), 1, 1, '#fff4dc');
+    [3, 8].forEach((x) => rect(g, x - 1, 9 + Math.round(Math.sin(x * 0.8 + f * 1.57) * 2), 3, 3, '#ff7ad1'));
+  }, 4),
+  hat: make(26, 15, (g) => {
+    ell(g, 12, 10, 11, 2, '#8a5530');
+    ell(g, 12, 9, 11, 1.6, '#b87a45');
+    poly(g, [[6, 9], [7, 2], [11, 3], [14, 3], [18, 2], [19, 9]], '#b87a45');
+    poly(g, [[6, 9], [7, 2], [10, 3], [9, 9]], '#d99a60');
+    rect(g, 6, 7, 13, 2, '#e8453c');
+  }),
+  balloon: make(16, 28, (g, f) => {
+    ell(g, 7, 7, 5.6, 6, '#d9307a');
+    ell(g, 6, 6, 4.4, 4.6, '#ff5fa0');
+    rect(g, 4, 3, 2, 3, '#ffd3e6');
+    rect(g, 6, 14, 3, 1, '#d9307a');
+    for (let y = 15; y < 26; y++) rect(g, 7 + Math.round(Math.sin(y * 0.6 + f * 1.57)), y, 1, 1, '#fff4dc');
+  }, 4),
+  gem: make(15, 14, (g) => {
+    poly(g, [[1, 5], [4, 1], [11, 1], [14, 5], [7.5, 13]], '#2fbfa8');
+    poly(g, [[1, 5], [4, 1], [6, 5], [7, 13]], '#8ff5dc');
+    poly(g, [[9, 5], [11, 1], [14, 5], [8, 13]], '#1b8f8a');
+    rect(g, 5, 2, 4, 2, '#d9fff4');
+  }),
+  idli: make(21, 13, (g) => {
+    ell(g, 10, 9, 9, 2, '#2f8a45');
+    ell(g, 10, 8, 9, 1.4, '#5fc05a');
+    ell(g, 10, 6, 7, 4, '#d9cfc0');
+    ell(g, 10, 5, 7, 3.4, '#fffaf0');
+    [[7, 4], [11, 3], [13, 5], [9, 6]].forEach(([x, y]) => rect(g, x, y, 1, 1, '#e3d8c8'));
+  }),
   // ── Hazards ──
+  tumbleweed: make(21, 21, (g) => {
+    disc(g, 10, 10, 6, '#6b4426');
+    for (let i = 0; i < 9; i++) {
+      const a = i * 0.7;
+      const q = 5 + (i % 3) * 1.8;
+      for (let k = 0; k < 6.283; k += 0.12) rect(g, 10 + Math.cos(k) * q * Math.cos(a) - Math.sin(k) * 7 * Math.sin(a) * 0.7, 10 + Math.cos(k) * q * Math.sin(a) + Math.sin(k) * 7 * Math.cos(a) * 0.7, 1, 1, ['#8a5a30', '#b98348', '#dba864'][i % 3]);
+    }
+  }),
+  weight: make(19, 18, (g) => {
+    rect(g, 7, 1, 5, 5, '#5d6378');
+    g.clearRect(8, 3, 3, 2);
+    poly(g, [[4, 6], [15, 6], [18, 17], [1, 17]], '#474c60');
+    poly(g, [[4, 6], [7, 6], [5, 17], [1, 17]], '#7d849c');
+    rect(g, 7, 10, 6, 1, '#fff4dc');
+    rect(g, 7, 13, 6, 1, '#fff4dc');
+  }),
+  cracker: make(23, 11, (g, f) => {
+    poly(g, [[6, 5], [f % 2 ? 0 : 2, 2], [f % 2 ? 1 : 0, 8]], '#ff9a2e');
+    rect(g, 3, 4, 4, 2, '#ffe36b');
+    rect(g, 7, 3, 10, 5, '#e8453c');
+    rect(g, 7, 3, 10, 1, '#ff8a7a');
+    [9, 13].forEach((x) => rect(g, x, 3, 1, 5, '#ffd45e'));
+    poly(g, [[17, 1], [22, 5], [17, 10]], '#ffd45e');
+  }, 4),
   bee: make(17, 15, (g, f) => {
     ell(g, 7, f % 2 ? 3 : 4, 3, f % 2 ? 2 : 1, '#dff2ff');
     ell(g, 8, 9, 5, 3, '#ffc629');

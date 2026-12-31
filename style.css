@@ -119,9 +119,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
 .keys { margin: 0.8em 0; font-weight: 400; }
 kbd { font: inherit; font-weight: 700; background: #4b3a52; border-radius: 0.3em; padding: 0.05em 0.45em; }
 #levels { display: grid; grid-template-columns: repeat(5, 5em); gap: 0.5em; }
-#levels button { display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 5em; padding: 0.4em 0.2em 0.2em; }
+#levels button { display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 4.4em; padding: 0.4em 0.2em 0.2em; }
 #levels button:disabled { opacity: 0.4; cursor: default; filter: grayscale(1); }
-#levels canvas { image-rendering: pixelated; max-height: 2.7em; max-width: 4em; object-fit: contain; }
+#levels canvas { image-rendering: pixelated; max-height: 2.2em; max-width: 4em; object-fit: contain; }
 .stars { letter-spacing: 0.05em; }
 .stars i { font-style: normal; color: #7a6a80; }
 .stars i.on { color: var(--gold); }

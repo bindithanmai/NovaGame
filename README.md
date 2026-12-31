@@ -1,6 +1,6 @@
 # Nova's Catch Adventure
 
-Nova the fox-red Labrador runs, jumps and dashes to catch things across ten levels.
+Nova the fox-red Labrador runs, jumps and dashes to catch things across fifteen levels.
 
 ## Controls
 

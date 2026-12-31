@@ -23,11 +23,19 @@ export const ITEMS = {
   coconut: { pts: 15, move: 'fall', bounce: 0.3, r: 7, drop: true, spin: 1 },
   fish: { pts: 20, move: 'fly', v: 92, r: 9 },
   orb: { pts: 25, move: 'float', r: 7, drop: true },
+  kite: { pts: 22, move: 'fly', v: 84, r: 9 },
+  hat: { pts: 20, move: 'sway', r: 11, drop: true },
+  balloon: { pts: 22, move: 'rise', r: 9 },
+  gem: { pts: 25, move: 'fall', bounce: 0.35, r: 7, drop: true },
+  idli: { pts: 30, move: 'fall', bounce: 0, r: 9, drop: true, burst: ['#fffaf0', '#5fc05a'] },
   bone: { pts: 50, move: 'fall', bounce: 0.4, r: 9, spin: 1 },
   bee: { bad: true, move: 'chase', r: 6 },
   pot: { bad: true, move: 'fall', bounce: 0, r: 7, burst: ['#d9784a', '#5a3b2c'] },
   icicle: { bad: true, move: 'fall', bounce: 0, r: 7, burst: ['#eafaff', '#7fc1ee'] },
   jelly: { bad: true, move: 'float', r: 8 },
+  tumbleweed: { bad: true, move: 'roll', r: 8, spin: 1 },
+  weight: { bad: true, move: 'fall', bounce: 0, r: 8, burst: ['#7d849c', '#ffffff'] },
+  cracker: { bad: true, move: 'chase', r: 7 },
   meteor: { bad: true, move: 'meteor', bounce: 0, r: 7, burst: ['#ffe36b', '#94686a'] },
 };
 
@@ -114,6 +122,14 @@ export class Game {
       o.x = edge;
       o.y = rand(150, 180);
       o.vx = side * 74;
+    } else if (d.move === 'rise') {
+      o.y = FEET - 6;
+      o.vy = -40 * Math.sqrt(c.speed);
+    } else if (d.move === 'roll') {
+      o.x = edge;
+      o.y = FEET - d.r;
+      o.vx = side * 112;
+      o.g = 420;
     } else if (d.move === 'meteor') {
       o.vx = side * 75;
       o.vy = 105;
@@ -141,7 +157,7 @@ export class Game {
   }
 
   dust(n = 5) {
-    const c = ['#cbb48a', '#f0d79e', '#a08a68', '#9fb4cc', '#d9b27c', '#77728f', '#ffffff', '#93845a', '#f4e6b8', '#dcd8e8'][this.level];
+    const c = ['#cbb48a', '#f0d79e', '#a08a68', '#9fb4cc', '#d9b27c', '#77728f', '#ffffff', '#93845a', '#f4e6b8', '#dcd8e8', '#f7c4d4', '#f2bd74', '#c98a6a', '#8a6a70', '#e0b0a0'][this.level];
     for (let i = 0; i < n; i++) this.bits.push({ x: this.p.x + rand(-12, 12), y: FEET - 1, vx: -this.p.vx * 0.12 + rand(-22, 22), vy: rand(-38, -8), life: rand(0.18, 0.4), c, s: 1 + (i & 1) });
   }
 
@@ -361,6 +377,8 @@ export class Game {
       } else if (d.move === 'sway' || d.move === 'float') {
         o.x += Math.cos(o.age * 2 + o.seed) * (d.move === 'sway' ? 42 : 24) * dt;
         o.a = d.move === 'sway' ? Math.cos(o.age * 2 + o.seed) * 0.28 : 0;
+      } else if (d.move === 'rise') {
+        o.x += Math.cos(o.age * 2.2 + o.seed) * 22 * dt;
       } else if (d.move === 'chase') {
         o.y += Math.sin(o.age * 7) * 32 * dt + clamp(p.y - 18 - o.y, -1, 1) * 9 * dt;
       } else o.vy += o.g * dt;
@@ -375,6 +393,8 @@ export class Game {
       }
       o.x += o.vx * dt;
       o.y += o.vy * dt;
+      // Tumbleweeds hop along the ground until they leave the screen.
+      if (d.move === 'roll' && o.y > FEET - d.r) { o.y = FEET - d.r; o.vy = -rand(40, 95); }
 
       const hx = d.bad ? 15 : 25;
       const top = d.bad ? 26 : 38;
@@ -402,7 +422,7 @@ export class Game {
         this.burst(o.x, FEET, ['#ffffff', '#c9c9d6'], 6, 50);
         return false;
       }
-      if (o.x < this.cam - 90 || o.x > this.cam + this.w + 90 || o.age > 14) {
+      if (o.y < -45 || o.x < this.cam - 90 || o.x > this.cam + this.w + 90 || o.age > 14) {
         if (d.drop) this.lose(o);
         return false;
       }
