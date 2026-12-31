@@ -119,10 +119,10 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
 #play { width: 100%; font-size: 1.6em; }
 .keys { margin: 0.8em 0; font-weight: 400; }
 kbd { font: inherit; font-weight: 700; background: #4b3a52; border-radius: 0.3em; padding: 0.05em 0.45em; }
-#levels { display: grid; grid-template-columns: repeat(6, 4.1em); gap: 0.46em; }
-#levels button { display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 3.7em; padding: 0.3em 0.1em 0.15em; }
+#levels { display: grid; grid-template-columns: repeat(8, 3.05em); gap: 0.36em; }
+#levels button { display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 3em; padding: 0.25em 0 0.1em; }
 #levels button:disabled { opacity: 0.4; cursor: default; filter: grayscale(1); }
-#levels canvas { image-rendering: pixelated; max-height: 1.9em; max-width: 3.4em; object-fit: contain; }
+#levels canvas { image-rendering: pixelated; max-height: 1.6em; max-width: 2.6em; object-fit: contain; }
 #dogs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5em; }
 #dogs button { display: flex; flex-direction: column; align-items: center; padding: 0.3em 0.2em; }
 #dogs button[aria-pressed="true"] { background: #7a4a5e; box-shadow: inset 0 0 0 0.18em var(--gold); }

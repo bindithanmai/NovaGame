@@ -236,7 +236,213 @@ export const SPRITES = {
     poly(g, [[8, 1], [11, 1], [9, 10], [6, 9]], '#ffd45e');
     rect(g, 12, 3, 2, 1, '#e4ccff');
   }),
+  crab: make(23, 15, (g, f) => {
+    ell(g, 11, 8, 6, 4, '#e8502f');
+    ell(g, 10, 6, 4, 2, '#ff8a5a');
+    [[3, 4], [19, 4]].forEach(([x, y], i) => { disc(g, x, y - (f % 2 === i ? 1 : 0), 2, '#e8502f'); rect(g, x, y - 3, 1, 2, '#ffd0b0'); });
+    [4, 7, 15, 18].forEach((x) => rect(g, x, 11, 1, 3, '#b8381f'));
+    [9, 13].forEach((x) => rect(g, x, 3, 1, 2, '#ffffff'));
+  }, 4),
+  fries: make(15, 18, (g) => {
+    [2, 4, 6, 8, 10, 12].forEach((x, i) => { rect(g, x, 1 + ((i * 5) % 4), 2, 10, '#ffd24a'); rect(g, x, 1 + ((i * 5) % 4), 1, 10, '#fff0a0'); });
+    poly(g, [[1, 7], [14, 7], [12, 17], [3, 17]], '#e8403a');
+    rect(g, 5, 10, 5, 4, '#fff5e6');
+  }),
+  leaf: make(17, 17, (g) => {
+    poly(g, [[8, 1], [10, 5], [15, 4], [13, 8], [16, 10], [10, 12], [8, 14], [6, 12], [1, 10], [4, 8], [2, 4], [6, 5]], '#f07a2f');
+    line(g, 8, 4, 8, 15, '#b8401f');
+    line(g, 8, 10, 12, 7, '#ffc46a');
+    line(g, 8, 10, 4, 7, '#ffc46a');
+  }),
+  tulip: make(15, 22, (g) => {
+    rect(g, 7, 10, 2, 11, '#4aa04a');
+    poly(g, [[8, 18], [13, 11], [11, 17]], '#6ac05a');
+    poly(g, [[2, 2], [5, 5], [7, 1], [10, 5], [13, 2], [12, 10], [8, 12], [4, 10]], '#ff4f7a');
+    poly(g, [[2, 2], [5, 5], [6, 11], [4, 10]], '#ff9ab8');
+  }),
+  gingerbread: make(17, 21, (g) => {
+    disc(g, 8, 5, 4, '#b8703a');
+    rect(g, 5, 9, 7, 7, '#b8703a');
+    rect(g, 1, 9, 15, 3, '#b8703a');
+    [[4, 16], [9, 16]].forEach(([x, y]) => rect(g, x, y, 4, 4, '#b8703a'));
+    [[6, 4], [9, 4]].forEach(([x, y]) => rect(g, x, y, 1, 1, INK));
+    rect(g, 6, 7, 4, 1, '#ffffff');
+    [11, 14].forEach((y) => rect(g, 8, y, 1, 1, '#e8453c'));
+    [[2, 9], [14, 9], [4, 18], [9, 18]].forEach(([x, y]) => rect(g, x, y, x > 8 && y < 12 ? 1 : 3, 1, '#ffffff'));
+  }),
+  hotdog: make(23, 13, (g) => {
+    ell(g, 11, 8, 9, 3, '#d8944a');
+    ell(g, 11, 5, 10, 2, '#c0452f');
+    rect(g, 3, 4, 14, 1, '#e8785a');
+    for (let x = 3; x < 20; x++) rect(g, x, 5 + Math.round(Math.sin(x * 1.2)), 1, 1, '#ffd83a');
+    ell(g, 11, 9, 8, 1, '#f4bc74');
+  }),
+  laddoo: make(14, 14, (g) => {
+    disc(g, 6, 6, 5, '#e08a1f');
+    disc(g, 5, 5, 4, '#ffb52e');
+    [[4, 3], [7, 5], [3, 6], [6, 8], [9, 7]].forEach(([x, y]) => rect(g, x, y, 1, 1, '#ffe48a'));
+    rect(g, 6, 3, 2, 1, '#6ac04a');
+  }),
+  partyhat: make(16, 20, (g) => {
+    poly(g, [[8, 3], [14, 18], [2, 18]], '#8a4fe0');
+    poly(g, [[8, 3], [9, 8], [4, 18], [2, 18]], '#b98bff');
+    [[7, 9], [6, 14], [10, 15], [9, 11]].forEach(([x, y]) => rect(g, x, y, 2, 2, '#ffd45e'));
+    disc(g, 8, 3, 2, '#ff5fa0');
+  }),
+  powder: make(17, 17, (g) => {
+    poly(g, [[3, 6], [13, 6], [15, 15], [1, 15]], '#fff5e6');
+    ell(g, 8, 6, 6, 3, '#ff3f8a');
+    ell(g, 7, 5, 3, 1.4, '#ff9ac4');
+    rect(g, 3, 10, 3, 3, '#ffc81f');
+    rect(g, 7, 10, 3, 3, '#2fc0e8');
+    rect(g, 11, 10, 3, 3, '#6ad03f');
+  }),
+  stick: make(24, 11, (g) => {
+    line(g, 2, 8, 21, 4, '#7a4f34', 3);
+    line(g, 2, 7, 21, 3, '#b0794e');
+    line(g, 13, 5, 17, 1, '#7a4f34', 2);
+  }),
+  duckie: make(20, 18, (g) => {
+    ell(g, 8, 11, 7, 5, '#ffd02e');
+    ell(g, 7, 13, 6, 2, '#e8a81a');
+    disc(g, 13, 5, 4, '#ffd02e');
+    rect(g, 11, 2, 3, 1, '#fff3a8');
+    rect(g, 17, 5, 2, 2, '#ff7a2e');
+    rect(g, 14, 4, 1, 2, INK);
+    ell(g, 6, 10, 3, 1.6, '#fff08a');
+  }),
+  bubble: make(17, 17, (g) => {
+    for (let a = 0; a < 6.283; a += 0.05) rect(g, 8 + Math.cos(a) * 6, 8 + Math.sin(a) * 6, 1, 1, ['#d4f4ff', '#ffd0f0', '#d8d0ff'][Math.floor(a * 1.4) % 3]);
+    rect(g, 5, 4, 3, 2, '#ffffff');
+    rect(g, 10, 11, 2, 1, '#ffffff');
+  }),
+  treat: make(17, 12, (g) => {
+    rect(g, 4, 3, 9, 5, '#d09a5a');
+    [[3, 3], [3, 8], [13, 3], [13, 8]].forEach(([x, y]) => disc(g, x, y, 2, '#d09a5a'));
+    rect(g, 3, 3, 10, 1, '#f4cc90');
+    [6, 9].forEach((x) => rect(g, x, 5, 1, 1, '#8a5a30'));
+  }),
+  dreambone: make(34, 18, (g) => {
+    rect(g, 7, 6, 19, 6, '#fff8ff');
+    [[6, 5], [6, 12], [27, 5], [27, 12]].forEach(([x, y]) => { disc(g, x, y, 4, '#fff8ff'); });
+    rect(g, 7, 10, 19, 2, '#e0b8f0');
+    [[5, 13], [27, 13]].forEach(([x, y]) => ell(g, x, y, 3, 1, '#e0b8f0'));
+    rect(g, 14, 7, 4, 1, '#ffc0e8');
+  }),
+  mail: make(20, 14, (g) => {
+    rect(g, 1, 1, 17, 11, '#fff8ea');
+    line(g, 1, 1, 9, 7, '#c4b49a');
+    line(g, 17, 1, 9, 7, '#c4b49a');
+    for (let x = 1; x < 18; x += 4) { rect(g, x, 11, 2, 1, '#e8453c'); rect(g, x + 2, 11, 2, 1, '#3f7fd0'); }
+    disc(g, 9, 7, 1.5, '#e8453c');
+  }),
+  firefly: make(14, 12, (g, f) => {
+    ell(g, 6, f % 2 ? 2 : 4, 3, f % 2 ? 1.5 : 1, '#c8e8ff');
+    ell(g, 7, 6, 3, 2, '#5a4a3a');
+    disc(g, 4, 7, 2.5, f % 4 < 3 ? '#eaff6a' : '#b8d83a');
+    rect(g, 10, 5, 2, 2, '#e8603a');
+  }, 4),
+  acorn: make(14, 17, (g) => {
+    ell(g, 6, 10, 4, 5, '#c8843a');
+    ell(g, 5, 9, 2, 3, '#f0b46a');
+    ell(g, 6, 5, 5, 2.6, '#7a4a2c');
+    rect(g, 3, 4, 5, 1, '#a87048');
+    rect(g, 6, 1, 1, 2, '#5a3420');
+  }),
   // ── Hazards ──
+  cart: make(35, 27, (g) => {
+    rect(g, 4, 10, 25, 9, '#3f7fd0');
+    rect(g, 4, 10, 25, 2, '#8fc0f0');
+    [9, 17, 24].forEach((x) => { ell(g, x, 8, 4, 2.6, '#e8502f'); rect(g, x - 3, 4, 1, 3, '#ff8a5a'); rect(g, x + 3, 4, 1, 3, '#ff8a5a'); });
+    line(g, 29, 11, 33, 7, '#c4ccd8', 2);
+    [9, 24].forEach((x) => { disc(g, x, 21, 4, '#2c2c38'); disc(g, x, 21, 1.6, '#c4ccd8'); });
+  }),
+  log: make(23, 23, (g) => {
+    disc(g, 11, 11, 9, '#6a4632');
+    disc(g, 11, 11, 7.4, '#d8ac74');
+    [5.4, 3.2].forEach((q) => { disc(g, 11, 11, q, '#a87848'); disc(g, 11, 11, q - 1, '#d8ac74'); });
+    line(g, 11, 11, 17, 8, '#8a5a38');
+    disc(g, 4, 5, 2, '#6aa04a');
+  }),
+  chakra: make(25, 25, (g, f) => {
+    for (let i = 0; i < 10; i++) { const a = i * 0.628 + f * 0.16; line(g, 12, 12, 12 + Math.cos(a) * 10, 12 + Math.sin(a) * 10, i % 2 ? '#ff7a2e' : '#ffe36b', 2); }
+    disc(g, 12, 12, 6, '#ff9a2e');
+    disc(g, 12, 12, 4, '#fff3b0');
+    disc(g, 12, 12, 2, '#e8453c');
+  }, 4),
+  cork: make(14, 15, (g) => {
+    ell(g, 6, 4, 5, 3, '#e8c08a');
+    rect(g, 3, 5, 7, 8, '#c8945a');
+    rect(g, 3, 5, 2, 8, '#f0d0a0');
+    [[6, 8], [8, 10]].forEach(([x, y]) => rect(g, x, y, 1, 1, '#8a5a34'));
+  }),
+  waterballoon: make(16, 18, (g) => {
+    ell(g, 7, 10, 6, 6, '#1f8ad0');
+    ell(g, 6, 9, 4, 4, '#4fc0f4');
+    rect(g, 4, 6, 2, 3, '#e4f8ff');
+    poly(g, [[7, 5], [10, 1], [5, 1]], '#1f8ad0');
+  }),
+  shampoo: make(15, 23, (g) => {
+    rect(g, 2, 8, 10, 13, '#e85a9a');
+    rect(g, 2, 8, 3, 13, '#ff9ac8');
+    rect(g, 5, 4, 4, 4, '#ffffff');
+    rect(g, 4, 2, 7, 2, '#c4d0dc');
+    rect(g, 4, 12, 7, 6, '#ffffff');
+    rect(g, 6, 14, 3, 2, '#e85a9a');
+  }),
+  cone: make(23, 21, (g) => {
+    poly(g, [[4, 7], [21, 1], [21, 19], [4, 14]], '#dcecf8');
+    poly(g, [[4, 7], [21, 1], [21, 5], [4, 9]], '#ffffff');
+    rect(g, 20, 1, 2, 18, '#8fb4d0');
+    rect(g, 2, 7, 3, 7, '#5fa0d0');
+  }),
+  vacuum: make(37, 31, (g, f) => {
+    ell(g, 13, 20, 10, 7, '#d83a4a');
+    ell(g, 11, 17, 7, 3, '#ff8a94');
+    line(g, 16, 14, 25, 3, '#8a94a8', 3);
+    line(g, 25, 3, 32, 23, '#5a6478', 2);
+    rect(g, 25, 23, 11, 5, '#3a4154');
+    rect(g, 26, 27, 9, 1, f % 2 ? '#ffd45e' : '#ffffff');
+    [[9, 17], [16, 17]].forEach(([x, y]) => { rect(g, x, y, 3, 3, '#ffffff'); rect(g, x + 1, y + 1, 1, 1, INK); });
+    line(g, 8, 15, 11, 17, INK);
+    line(g, 19, 15, 16, 17, INK);
+    [7, 19].forEach((x) => disc(g, x, 26, 3, '#2c3040'));
+  }, 4),
+  skunk: make(31, 25, (g, f) => {
+    ell(g, 7, 9, 5, 7, '#2a2636');
+    ell(g, 6, 7, 2, 6, '#ffffff');
+    ell(g, 15, 16, 8, 4, '#2a2636');
+    ell(g, 14, 13, 7, 1, '#ffffff');
+    disc(g, 24, 13, 3.4, '#2a2636');
+    rect(g, 23, 9, 2, 4, '#ffffff');
+    rect(g, 25, 12, 2, 2, '#ffe36b');
+    rect(g, 27, 14, 2, 1, '#ff9ab0');
+    const k = [0, 2, 0, -2][f];
+    [[10, k], [13, -k], [18, k], [21, -k]].forEach(([x, d]) => line(g, x, 19, x + d, 23, '#2a2636', 2));
+  }, 4),
+  burr: make(17, 17, (g) => {
+    for (let i = 0; i < 12; i++) line(g, 8, 8, 8 + Math.cos(i * 0.5236) * 7, 8 + Math.sin(i * 0.5236) * 7, '#6a9a3a');
+    disc(g, 8, 8, 4.4, '#4a7a34');
+    disc(g, 7, 7, 2.4, '#8ac05a');
+  }),
+  // The boss: two running frames, then a startled one.
+  squirrel: make(42, 36, (g, f) => {
+    const s = f === 2 ? -2 : 0;
+    ell(g, 10, 13 + s, 8, 11, '#a84f24');
+    ell(g, 9, 10 + s, 5, 7, '#e08a4a');
+    ell(g, 21, 23 + s, 9, 8, '#b85a2a');
+    ell(g, 25, 25 + s, 5, 5, '#ffe0b8');
+    disc(g, 29, 12 + s, 6.4, '#b85a2a');
+    ell(g, 32, 15 + s, 4, 2.6, '#ffe0b8');
+    [[24, 5], [30, 4]].forEach(([x, y]) => poly(g, [[x, y + 4 + s], [x + 2, y - 3 + s], [x + 5, y + 4 + s]], '#a84f24'));
+    rect(g, 30, 10 + s, f === 2 ? 4 : 2, f === 2 ? 4 : 3, f === 2 ? '#ffffff' : INK);
+    if (f === 2) rect(g, 32, 12 + s, 1, 1, INK);
+    rect(g, 35, 13 + s, 2, 1, INK);
+    rect(g, 33, 17 + s, 2, 2, '#ffffff');
+    if (f === 2) { line(g, 26, 20, 36, 8, '#b85a2a', 2); line(g, 18, 20, 14, 6, '#b85a2a', 2); }
+    else line(g, 27, 22, 35, 23 - f * 3, '#b85a2a', 3);
+    [[17, f % 2], [24, 1 - (f % 2)]].forEach(([x, k]) => ell(g, x + k * 2, 32, 4, 1.6, '#8a4020'));
+  }, 3),
   turkey: make(31, 28, (g, f) => {
     for (let i = 0; i < 9; i++) {
       const a = 1.75 + i * 0.29;

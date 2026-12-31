@@ -4,6 +4,7 @@ import {
   rng, canvas, mix, gradient, rect, ell, disc, line, poly, ridge, hills,
   foliage, tree, pine, palm, peak, cloud, bayer, Paint, glow, outline,
 } from './pixel.js';
+import { MORE } from './scenes.js';
 
 export const VIEW_H = 225;
 export const WORLD_W = 640;
@@ -58,13 +59,47 @@ export const LEVELS = [
     mix: { dragonfly: 4, pinecone: 5, ball: 3, duck: 2 }, tip: 'Worth the hike. Mind the mosquitoes.' },
   { name: 'Halloween', quota: 55, time: 42, every: 0.34, max: 7, speed: 1.65, special: 'candy', hazard: 'ghost',
     mix: { candy: 8, ball: 3, balloon: 2 }, tip: 'Trick or treat! Steer clear of the ghosts.' },
+  // Special rules: tilt (rolling deck), gaps (holes to jump), rivals (dogs that
+  // steal), paint (catches colour the scene), dark (flashlight), boss (squirrel).
+  { name: 'Pike Place Market', quota: 48, time: 38, every: 0.38, max: 6, speed: 1.56, special: 'crab', hazard: 'cart',
+    mix: { salmon: 5, crab: 4, ball: 2, newspaper: 1 }, tip: 'Catch the fish! Jump the runaway carts.' },
+  { name: 'Ferry Ride', quota: 46, time: 38, every: 0.38, max: 6, speed: 1.5, special: 'fries', hazard: 'gull', tilt: 80, grip: 0.6,
+    mix: { fries: 6, ball: 3, frisbee: 2 }, tip: 'The deck is rolling! Lean against it.' },
+  { name: 'Snoqualmie Falls', quota: 46, time: 38, every: 0.38, max: 6, speed: 1.5, special: 'leaf', hazard: 'log',
+    mix: { leaf: 4, salmon: 4, ball: 3, bird: 1 }, tip: 'Watch the shadows through the mist.' },
+  { name: 'Tulip Fields', quota: 48, time: 38, every: 0.37, max: 6, speed: 1.55, special: 'tulip', hazard: 'bee', wind: 46,
+    mix: { tulip: 6, butterfly: 2, kite: 2, ball: 3 }, tip: 'Hold on to your petals, big gusts!' },
+  { name: 'Leavenworth Christmas', quota: 48, time: 39, every: 0.37, max: 6, speed: 1.55, special: 'gingerbread', hazard: 'icicle', grip: 0.28,
+    mix: { gingerbread: 6, snowball: 3, candycane: 2, ball: 2 }, tip: 'Icy street! Start stopping early.' },
+  { name: 'Fourth of July', quota: 50, time: 39, every: 0.36, max: 6, speed: 1.6, special: 'hotdog', hazard: 'cracker',
+    mix: { hotdog: 7, frisbee: 2, ball: 3 }, tip: 'Hot dogs, coming in hot!' },
+  { name: 'Diwali', quota: 52, time: 40, every: 0.35, max: 7, speed: 1.6, special: 'laddoo', hazard: 'chakra',
+    mix: { laddoo: 8, kite: 1, ball: 3 }, tip: 'Laddoos for everyone! Hop over the spinning chakras.' },
+  { name: "New Year's Eve", quota: 52, time: 40, every: 0.35, max: 7, speed: 1.6, special: 'partyhat', hazard: 'cork',
+    mix: { partyhat: 6, balloon: 3, ball: 3 }, tip: 'Finish before the clock strikes midnight!' },
+  { name: 'Holi', quota: 50, time: 40, every: 0.35, max: 7, speed: 1.6, special: 'powder', hazard: 'waterballoon', paint: true,
+    mix: { powder: 8, ball: 3 }, tip: 'Every catch brings the colour back!' },
+  { name: 'Dog Park', quota: 54, time: 42, every: 0.36, max: 6, speed: 1.5, special: 'stick', rivals: true,
+    mix: { stick: 5, ball: 5, frisbee: 3 }, tip: 'Get there before the other dogs do!' },
+  { name: 'Bath Time', quota: 48, time: 40, every: 0.36, max: 7, speed: 1.5, special: 'duckie', hazard: 'shampoo', grip: 0.2,
+    mix: { duckie: 6, bubble: 4, ball: 2 }, tip: 'Soapy floor! Mind the shampoo.' },
+  { name: "Vet's Office", quota: 50, time: 40, every: 0.36, max: 7, speed: 1.6, special: 'treat', hazard: 'cone',
+    mix: { treat: 8, ball: 3, duckie: 1 }, tip: 'Good dogs get treats. Avoid the cone of shame!' },
+  { name: 'Dream World', quota: 50, time: 40, every: 0.36, max: 7, speed: 1.5, special: 'dreambone', hazard: 'vacuum', g: 0.36,
+    mix: { dreambone: 7, butterfly: 2, orb: 3 }, tip: 'Giant bones! And... the vacuum cleaner.' },
+  { name: 'Train Top', quota: 46, time: 42, every: 0.36, max: 7, speed: 1.55, special: 'mail', hazard: 'meteor', gaps: [[196, 236], [404, 444]],
+    mix: { mail: 6, hat: 3, ball: 3 }, tip: 'Jump the gaps between the carriages!' },
+  { name: 'Flashlight Night', quota: 46, time: 42, every: 0.36, max: 7, speed: 1.45, special: 'firefly', hazard: 'skunk', dark: true,
+    mix: { firefly: 5, ball: 4, pinecone: 3 }, tip: 'Your light points where you run.' },
+  { name: 'Squirrel Showdown', quota: 70, time: 45, every: 0.46, max: 5, speed: 1.6, special: 'acorn', hazard: 'burr', boss: true,
+    mix: { acorn: 1 }, tip: 'Catch the acorns to tire out the squirrel!' },
 ];
 
-const LEAF = ['#2c6b3c', '#46974a', '#74bf55', '#b4e070'];
-const BARK = ['#5a3b2c', '#8a6044'];
-const layer = () => new Paint(WORLD_W, VIEW_H);
+export const LEAF = ['#2c6b3c', '#46974a', '#74bf55', '#b4e070'];
+export const BARK = ['#5a3b2c', '#8a6044'];
+export const layer = () => new Paint(WORLD_W, VIEW_H);
 
-function grass(g, y, pal, r, dirt) {
+export function grass(g, y, pal, r, dirt) {
   for (let x = 0; x < WORLD_W; x++) {
     for (let j = y; j < VIEW_H; j++) {
       const t = (j - y) / (VIEW_H - y);
@@ -91,7 +126,7 @@ function grass(g, y, pal, r, dirt) {
   }
 }
 
-function flowers(g, r, n, cols, y0 = GROUND) {
+export function flowers(g, r, n, cols, y0 = GROUND) {
   for (let i = 0; i < n; i++) {
     const x = r() * WORLD_W;
     const y = y0 + r() * 8;
@@ -103,7 +138,7 @@ function flowers(g, r, n, cols, y0 = GROUND) {
 }
 
 // Dark blurred-looking foreground that slides past faster than the world.
-function foreground(c, r, kind) {
+export function foreground(c, r, kind) {
   const g = new Paint(860, 40);
   for (let x = 0; x < 860; x += 2 + Math.floor(r() * 3)) {
     const clump = Math.max(0, Math.sin(x * 0.021) + Math.sin(x * 0.047 + 2) - 0.5);
@@ -196,7 +231,7 @@ class Rain {
   }
 }
 
-class Drift {
+export class Drift {
   // Snow, leaves, motes, bubbles: slow particles with a sideways sway.
   constructor(n, o) {
     this.o = o;
@@ -247,12 +282,12 @@ function drawClouds(g, cl, cam, w, t) {
   }
 }
 
-const SKYC = ['#b9d3ea', '#e8f3fb', '#ffffff'];
-const cloudSet = (pal, ys, v = 3, p = 0.12) => ys.map((y, i) => ({
+export const SKYC = ['#b9d3ea', '#e8f3fb', '#ffffff'];
+export const cloudSet = (pal, ys, v = 3, p = 0.12) => ys.map((y, i) => ({
   img: cloud(70 + ((i * 37) % 60), 22 + ((i * 7) % 12), pal, 11 + i * 5), x: i * 173, y, v: v * (1 + (i % 3) * 0.4), p: p + (i % 2) * 0.06,
 }));
 
-function shimmer(g, x0, y0, y1, w, t, color, density = 5) {
+export function shimmer(g, x0, y0, y1, w, t, color, density = 5) {
   g.fillStyle = color;
   for (let y = y0; y < y1; y += 2) {
     const near = (y - y0) / (y1 - y0);
@@ -282,7 +317,7 @@ function pumpkin(g, x, y, s, lit) {
 }
 
 // Leafless tree: each branch splits in two.
-function bare(g, x, y, h, c, r, w) {
+export function bare(g, x, y, h, c, r, w) {
   const grow = (px, py, a, L, q) => {
     if (L < 3) return;
     const ex = px + Math.sin(a) * L;
@@ -307,7 +342,7 @@ function crowd(g, r, x0, x1, y0, y1, cols, dark, dim) {
 }
 
 // Row of office towers. Columns outside every given span are left empty.
-function towers(g, base, lo, hi, wMin, col, lit, seed, share, ...spans) {
+export function towers(g, base, lo, hi, wMin, col, lit, seed, share, ...spans) {
   const q = rng(seed);
   for (let x = -6; x < WORLD_W;) {
     const w = Math.round(wMin + q() * wMin);
@@ -2011,6 +2046,7 @@ const SCENES = [
       tint: ['#8a5ad0', 0.13, '#ffc890'], music: [-6, 'minor'],
     };
   },
+  ...MORE,
 ];
 
 export function buildScene(i) {
@@ -2077,5 +2113,6 @@ export function drawFront(g, s, cam, w, t) {
     s.rain.draw(g, 2, cam, w);
   }
   if (s.motes) s.motes.draw(g, true, cam, w, t);
+  s.front?.(g, cam, w, t);
   if (s.fg) g.drawImage(s.fg, -Math.round(cam * 1.35), VIEW_H - 27);
 }

@@ -1,6 +1,6 @@
 # Nova's Catch Adventure
 
-Nova the fox-red Labrador and her friends run, jump and dash to catch things across twenty-three levels.
+Nova the fox-red Labrador and her friends run, jump and dash to catch things across thirty-nine levels.
 
 | Dog | Breed | Strength |
 |-----|-------|----------|
@@ -28,6 +28,7 @@ Plain ES modules and canvas: no build step, framework or CDN.
 | File | Role |
 |------|------|
 | `src/levels.js` | Level rules (`LEVELS`), scenery and weather |
+| `src/scenes.js` | Scenery for levels 24 onward |
 | `src/game.js` | Physics, item behaviour (`ITEMS`), rendering |
 | `src/sprites.js` | Item sprites and Nova's animations |
 | `src/dogs.js` | The three dogs: abilities, and coats built from Nova's frames |
